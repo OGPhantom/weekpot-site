@@ -409,7 +409,7 @@ EN = dict(
     lang="en", locale="en_US", dir="", root="", home="", other_root="ru/", other_lang="ru", other_name="Русский",
     title_index="Weekpot: Meal Plan & Budget for iPhone", title_privacy="Privacy policy · Weekpot", title_support="Support · Weekpot",
     desc_index="Seven home-cooked dishes for the week, one grocery list on both your phones, and the month's food money read from your own receipts, right on your iPhone.",
-    desc_privacy="Weekpot collects no data. Your household's week stays on your iPhone and in your own iCloud.",
+    desc_privacy="Weekpot collects no data. Your household's week stays on your iPhone and in iCloud, open only to you and the people you invite.",
     desc_support="Help with Weekpot: write to the developer.",
     og_alt="Weekpot: your food week, sorted.", skip="Skip to content", nav_label="Main", pages_label="Pages", lang_label="Language",
     privacy="Privacy", support="Support",
@@ -491,27 +491,28 @@ EN = dict(
     close_h="Cook at home.", close_p="Shop from one list, and know where the food money goes.",
     chips=CHIPS_EN,
     faq_h="Good to know.",
-    faq=[("Is there an account to make?", "No. There is nothing to sign up for: Weekpot keeps your week in your own iCloud."),
+    faq=[("Is there an account to make?", "No. There is nothing to sign up for: your week stays on your iPhone and in iCloud."),
          ("Breakfast, lunch or dinner?", "Any dish works for any of them. There is no grid of fixed meals: one pot often lasts two days."),
          ("Does it plan sweets?", "No. Weekpot does not plan or suggest them. Want some? Buy them."),
-         ("What are the drawings?", "The week and the month are shown as hand-drawn, animated scenes. The hills on this page come from the app: tap them."),
-         ("What is the camera for?", "Only for photos of receipts. They are read on your iPhone with Apple's on-device text recognition; Weekpot keeps what it read, the items and their sums, not the photo.")],
+         ("What are the drawings?", "Your dishes, your list and your month, shown as animated scenes. The hills on this page come from the app: tap them."),
+         ("What is the camera for?", "Only for photos of receipts. They are read on your iPhone with Apple's on-device text recognition; Weekpot keeps what it read: the shop, the date, the items and their sums, not the photo.")],
     privacy_h="Privacy policy.", support_h="Support.",
 )
 
 EN["privacy_body"] = f'''<p class="when">Effective 22 December 2026</p>
-<div class="short">Weekpot collects no data. There is no account, no ads, no analytics and no tracking. Your household's week stays on your iPhone and in your own iCloud.</div>
+<div class="short">Weekpot collects no data. There is no account, no ads, no analytics and no tracking. Your household's week stays on your iPhone and in iCloud, open only to you and the people you invite.</div>
 <h2>Who makes Weekpot</h2>
 <p>Weekpot is made by Nikita Storchai, an individual developer. Questions about this policy: <a href="mailto:{MAIL}">{MAIL}</a>.</p>
 <h2>What the developer collects</h2>
 <p>Nothing. The developer does not receive your dishes, your list, your receipts, your budget or anything else you enter, and cannot see them.</p>
 <h2>Where your data lives</h2>
-<p>Everything you enter is kept on your iPhone and in your own iCloud account, with Apple's CloudKit:</p>
+<p>Everything you enter is kept on your iPhone. When you are signed in to iCloud, it is kept there too, with Apple's CloudKit, so it reaches your other iPhone and the people you share it with:</p>
 <ul><li>your household is stored in your private iCloud database;</li>
-<li>when you invite someone, the shared household is kept in iCloud's shared database, which only the people in it can open.</li></ul>
+<li>when you invite someone, the household stays in your iCloud, and the people you invite see and change it through iCloud sharing;</li>
+<li>when you join someone else's household, it is stored in their iCloud, with a copy on your iPhone.</li></ul>
 <p>That storage is covered by Apple's iCloud terms and privacy policy. Deleting the app removes its data from that iPhone; what is in your iCloud can be deleted in the Settings app, under your name, iCloud.</p>
-<h2>The camera</h2>
-<p>Weekpot uses the camera only to photograph receipts. The text is read on your iPhone with Apple's on-device text recognition. Weekpot keeps what it read, the items and their sums, and does not keep or send the photo.</p>
+<h2>The camera and photos</h2>
+<p>Weekpot uses the camera only to photograph receipts; you can also pick a photo of a receipt yourself. The text is read on your iPhone with Apple's on-device text recognition. Weekpot keeps what it read: the shop, the date, the items and their sums. It does not keep or send the photo.</p>
 <h2>No analytics, no third parties</h2>
 <p>Weekpot contains no analytics, advertising or tracking, and no third-party SDKs. It uses no AI service.</p>
 <h2>Children</h2>
@@ -526,13 +527,13 @@ EN["support_body"] = f'''<div class="mailbox"><b>{MAIL}</b><a class="button" hre
 <h2>Reading a receipt</h2>
 <p>On Summary, tap Add a purchase and photograph the receipt. Check the items before you save: a long or creased receipt may need a fix.</p>
 <h2>Your data</h2>
-<p>Weekpot has no account and collects nothing: your week stays on your iPhone and in your own iCloud. The details are in the <a href="privacy.html">privacy policy</a>.</p>'''
+<p>Weekpot has no account and collects nothing: your week stays on your iPhone and in iCloud. The details are in the <a href="privacy.html">privacy policy</a>.</p>'''
 
 RU = dict(
     lang="ru", locale="ru_RU", dir="ru/", root="../", home="", other_root="../", other_lang="en", other_name="English",
     title_index="Weekpot: меню на неделю и бюджет для iPhone", title_privacy="Конфиденциальность · Weekpot", title_support="Поддержка · Weekpot",
     desc_index="Семь домашних блюд на неделю, один список покупок на двух телефонах и деньги на еду за месяц по твоим же чекам, прямо на iPhone.",
-    desc_privacy="Weekpot не собирает данные. Неделя твоей семьи остаётся на iPhone и в твоём собственном iCloud.",
+    desc_privacy="Weekpot не собирает данные. Неделя твоей семьи остаётся на iPhone и в iCloud, её видишь только ты и те, кого ты пригласишь.",
     desc_support="Помощь с Weekpot: напиши разработчику.",
     og_alt="Weekpot: неделя еды уже собрана.", skip="К содержимому", nav_label="Главное", pages_label="Страницы", lang_label="Язык",
     privacy="Конфиденциальность", support="Поддержка",
@@ -613,27 +614,28 @@ RU = dict(
     close_h="Готовь дома.", close_p="Покупай по одному списку и знай, куда уходят деньги на еду.",
     chips=[(n,) + c[1:] for n, c in zip(["Картофель", "Фарш", "Рис", "Чеснок", "Чечевица", "Огурцы", "Лук", "Яйца", "Морковь", "Сыр"], CHIPS_EN)],
     faq_h="Полезно знать.",
-    faq=[("Нужен ли аккаунт?", "Нет. Регистрироваться негде: Weekpot хранит неделю в твоём собственном iCloud."),
+    faq=[("Нужен ли аккаунт?", "Нет. Регистрироваться негде: неделя хранится на твоём iPhone и в iCloud."),
          ("Завтрак, обед или ужин?", "Любое блюдо годится в любое время. Сетки приёмов пищи нет: одной кастрюли часто хватает на два дня."),
          ("А сладкое?", "Weekpot не планирует и не предлагает сладости. Захочется? Купи."),
-         ("Что за рисунки?", "Неделя и месяц показаны рисованными живыми сценами. Холмы на этой странице взяты из приложения: нажми на них."),
-         ("Зачем приложению камера?", "Только чтобы фотографировать чеки. Они распознаются на самом iPhone встроенным распознаванием текста Apple; Weekpot сохраняет прочитанное, покупки и их суммы, а не само фото.")],
+         ("Что за рисунки?", "Это твои блюда, список и месяц: приложение показывает их живыми сценами. Холмы на этой странице взяты из него: нажми на них."),
+         ("Зачем приложению камера?", "Только чтобы фотографировать чеки. Они распознаются на самом iPhone встроенным распознаванием текста Apple; Weekpot сохраняет прочитанное: магазин, дату, покупки и суммы, а не само фото.")],
     privacy_h="Конфиденциальность.", support_h="Поддержка.",
 )
 
 RU["privacy_body"] = f'''<p class="when">Действует с 22 декабря 2026 года</p>
-<div class="short">Weekpot не собирает данные. Нет аккаунта, рекламы, аналитики и слежки. Неделя твоей семьи остаётся на iPhone и в твоём собственном iCloud.</div>
+<div class="short">Weekpot не собирает данные. Нет аккаунта, рекламы, аналитики и слежки. Неделя твоей семьи остаётся на iPhone и в iCloud, её видишь только ты и те, кого ты пригласишь.</div>
 <h2>Кто делает Weekpot</h2>
 <p>Weekpot делает Никита Сторчай, независимый разработчик. Вопросы об этой политике: <a href="mailto:{MAIL}">{MAIL}</a>.</p>
 <h2>Что получает разработчик</h2>
 <p>Ничего. Разработчик не получает твои блюда, список, чеки, бюджет и всё остальное, что ты вводишь, и не может их увидеть.</p>
 <h2>Где хранятся данные</h2>
-<p>Всё, что ты вводишь, хранится на iPhone и в твоём собственном iCloud, через Apple CloudKit:</p>
+<p>Всё, что ты вводишь, хранится на твоём iPhone. Если на iPhone включён iCloud, данные хранятся и там, через Apple CloudKit, чтобы быть на другом твоём iPhone и у тех, с кем ты ими делишься:</p>
 <ul><li>данные семьи хранятся в твоей личной базе iCloud;</li>
-<li>когда ты кого-то приглашаешь, общая семья хранится в общей базе iCloud, которую могут открыть только её участники.</li></ul>
+<li>когда ты кого-то приглашаешь, данные семьи остаются в твоём iCloud, а приглашённые видят и меняют их через общий доступ iCloud;</li>
+<li>когда ты вступаешь в чужую семью, её данные хранятся в iCloud того, кто пригласил, с копией на твоём iPhone.</li></ul>
 <p>На это хранилище распространяются условия и политика конфиденциальности iCloud от Apple. Если удалить приложение, его данные исчезнут с этого iPhone; то, что лежит в iCloud, можно удалить в приложении «Настройки», в разделе с твоим именем, iCloud.</p>
-<h2>Камера</h2>
-<p>Weekpot использует камеру только чтобы фотографировать чеки. Текст распознаётся на самом iPhone встроенным распознаванием текста Apple. Weekpot сохраняет прочитанное, покупки и их суммы, а само фото не хранит и никуда не отправляет.</p>
+<h2>Камера и фото</h2>
+<p>Weekpot использует камеру только чтобы фотографировать чеки; готовое фото чека можно выбрать и из галереи. Текст распознаётся на самом iPhone встроенным распознаванием текста Apple. Weekpot сохраняет прочитанное: магазин, дату, покупки и суммы. Само фото не хранит и никуда не отправляет.</p>
 <h2>Без аналитики и сторонних сервисов</h2>
 <p>В Weekpot нет аналитики, рекламы, слежки и сторонних SDK. Приложение не использует ИИ-сервисы.</p>
 <h2>Дети</h2>
@@ -648,7 +650,7 @@ RU["support_body"] = f'''<div class="mailbox"><b>{MAIL}</b><a class="button" hre
 <h2>Чтение чека</h2>
 <p>В Итогах нажми «Добавить покупку» и сфотографируй чек. Проверь покупки перед сохранением: длинный или мятый чек иногда нужно поправить.</p>
 <h2>Твои данные</h2>
-<p>В Weekpot нет аккаунта, и он ничего не собирает: неделя остаётся на iPhone и в твоём собственном iCloud. Подробнее в <a href="privacy.html">политике конфиденциальности</a>.</p>'''
+<p>В Weekpot нет аккаунта, и он ничего не собирает: неделя остаётся на iPhone и в iCloud. Подробнее в <a href="privacy.html">политике конфиденциальности</a>.</p>'''
 
 
 RAW = {"total_fmt", "decimal", "lang", "locale", "dir", "root", "home", "other_root", "other_lang", "id", "k"}
