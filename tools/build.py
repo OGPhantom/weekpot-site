@@ -291,7 +291,7 @@ def index(L):
         f'<div class="sec">{mark("produce")}<b>{L["veg"]}</b><span data-sec-left>{L["sec_left"].format(8 - len(ticked))}</span></div>'
         f'<div class="list" role="group" aria-label="{L["phone_label"].format(L["people"][who])}">'
         + "".join(row(it) for it in L["items"]) + row(L["item_cut"], live=False) + '</div></div>')
-    chips = "".join(f'<span class="chip{" ticked" if c[4] else ""}" style="--i:{i};--r:{c[3]}deg;{c[1]};{c[2]}"><svg viewBox="-22 -36 44 40"><g class="thing{" has" if c[4] else ""}"><use class="gh" href="#g-{c[5]}"/><use class="re" href="#g-{c[5]}"/></g></svg>{c[0]}<span class="circle">{TICK}</span></span>'
+    chips = "".join(f'<span class="chip{" ticked" if c[4] else ""}" data-g="{c[5]}" style="--i:{i};--r:{c[3]}deg;{c[1]};{c[2]}"><svg viewBox="-22 -36 44 40"><g class="thing{" has" if c[4] else ""}"><use class="gh" href="#g-{c[5]}"/><use class="re" href="#g-{c[5]}"/></g></svg>{c[0]}<span class="circle">{TICK}</span></span>'
                     for i, c in enumerate(L["chips"]))
     cats = "".join(f'<li>{mark(k)}<b>{n}</b><span class="sum">{s}</span><span class="track"><i style="--w:{w}%"></i></span></li>' for k, n, s, w in L["cats"])
     months = "".join(f'<span class="mo{" now" if j == 3 else ""}"><span class="bar" style="--h:{round(s * .2233)}px"><b>{L["money_fmt"].format(s)}</b></span><span>{m}</span></span>' for j, (m, s) in enumerate(L["budget_months"]))
@@ -377,6 +377,7 @@ def index(L):
 <section class="closing" aria-labelledby="close-h">
   <div class="chips mock" aria-hidden="true">{chips}</div>
   <div class="wrap">
+    <div class="stew mock" aria-hidden="true">{pot("lentil_soup", steam=True, lid=False)}</div>
     <h2 class="display" id="close-h">{L["close_h"]}</h2>
     <p class="lead">{L["close_p"]}</p>
     {plate(L, "end")}
@@ -407,10 +408,10 @@ def doc(L, page):
 
 
 # the groceries round the closing promise: name, x, y, tilt, ticked once on view
-CHIPS_EN = [("Potatoes", "left:7%", "top:22%", -4, True, "potato"), ("Mince", "left:13%", "top:43%", 3, False, "mince"), ("Rice", "left:5%", "top:62%", -2, True, "rice"),
+CHIPS_EN = [("Potatoes", "left:7%", "top:22%", -4, True, "potato"), ("Mince", "left:13%", "top:43%", 3, False, "mince"), ("Rice", "left:5%", "top:62%", -2, False, "rice"),
             ("Garlic", "left:20%", "top:82%", 4, False, "garlic"), ("Lentils", "right:7%", "top:20%", 3, True, "lentils"), ("Cucumbers", "right:11%", "top:42%", -3, False, "cucumber"),
-            ("Onions", "right:5%", "top:62%", 2, True, "onion"), ("Eggs", "right:19%", "top:82%", -4, False, "eggs"), ("Carrots", "left:23%", "top:3%", 2, False, "carrot"),
-            ("Cheese", "right:24%", "top:1%", -2, True, "emmental")]
+            ("Onions", "right:5%", "top:62%", 2, True, "onion"), ("Eggs", "right:19%", "top:82%", -4, False, "eggs"), ("Carrots", "left:23%", "top:3%", 2, True, "carrot"),
+            ("Cheese", "right:24%", "top:1%", -2, False, "emmental")]
 
 EN = dict(
     lang="en", locale="en_US", dir="", root="", home="", other_root="ru/", other_lang="ru", other_name="Русский",

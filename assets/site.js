@@ -285,13 +285,30 @@
     });
   });
 
-  // ==== The groceries round the closing words: silhouettes that are bought one after another, and at a tap
+  // ==== The groceries round the closing words: silhouettes that are bought one after another, and at a tap; what is
+  //      bought goes over in an arc into the pot on the page's last fire
   var closing = $('.closing');
   if (closing) (function () {
     var chips = $$('.chip', closing), first = chips.filter(function (c) { return c.classList.contains('ticked'); });
-    function buy(c, on) { c.classList.toggle('ticked', on); $('.thing', c).classList.toggle('has', on); }
+    var stew = $('.stew', closing);
+    function buy(c, on, cook) { c.classList.toggle('ticked', on); $('.thing', c).classList.toggle('has', on); if (on && cook) drop(c); }
+    function drop(c) {
+      if (reduce.matches || !c.offsetWidth) return;
+      var box = closing.getBoundingClientRect(), a = $('svg', c).getBoundingClientRect(), z = stew.getBoundingClientRect();
+      var x0 = a.left - box.left, y0 = a.top - box.top, x1 = z.left + z.width / 2 - 22 - box.left, y1 = z.top + z.height * .34 - box.top;
+      var top = Math.min(y0, y1) - 72, frames = [], i, q;
+      for (i = 0; i <= 14; i++) { q = i / 14; frames.push({ transform: 'translate(' + (x0 + (x1 - x0) * q) + 'px,' + ((1 - q) * (1 - q) * y0 + 2 * q * (1 - q) * top + q * q * y1) + 'px) scale(' + (1 - .3 * q) + ')', opacity: q > .9 ? 0 : 1 }); }
+      var g = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), u = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+      g.setAttribute('viewBox', '-22 -36 44 40'); g.setAttribute('class', 'drop'); u.setAttribute('href', '#g-' + c.getAttribute('data-g'));
+      g.appendChild(u); closing.appendChild(g);
+      g.animate(frames, { duration: 720, easing: 'cubic-bezier(.45,0,.4,1)' }).onfinish = function () {
+        g.remove();
+        $('.pot', stew).animate([{ transform: 'scale(1)' }, { transform: 'scale(1.025,.955)' }, { transform: 'scale(.992,1.015)' }, { transform: 'scale(1)' }], { duration: 360, easing: 'ease-out' });
+      };
+    }
     first.forEach(function (c) { buy(c, false); });
-    onView($('.display', closing), .5, function () { first.forEach(function (c, i) { later(700 + i * 220, function () { buy(c, true); }); }); });
-    chips.forEach(function (c) { c.addEventListener('click', function () { buy(c, !c.classList.contains('ticked')); }); });
+    new IntersectionObserver(function (es) { closing.classList.toggle('is-still', !es[es.length - 1].isIntersecting); }).observe(closing);
+    onView($('.display', closing), .5, function () { first.forEach(function (c, i) { later(700 + i * 260, function () { buy(c, true, true); }); }); });
+    chips.forEach(function (c) { c.addEventListener('click', function () { buy(c, !c.classList.contains('ticked'), true); }); });
   })();
 })();
