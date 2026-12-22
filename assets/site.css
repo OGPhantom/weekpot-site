@@ -536,7 +536,7 @@ div.item { cursor: default; }
 /* ==== Reduce Motion: every move becomes a cross-fade (the app's 0.3 s fade); nothing slides or blurs ==== */
 @media (prefers-reduced-motion: reduce) {
   .js [data-words] .w, .js [data-rise] { filter: none; transform: none; transition: opacity 300ms var(--fade); transition-delay: 0ms; }
-  .fl, .steam path { animation: none; }
+  .fl.a, .fl.b, .fl.c, .steam path { animation: none; }
   .steam path { opacity: .32; }
   .wcard { transition: opacity 150ms var(--fade); }
   .wcard.fading { opacity: 0; }
