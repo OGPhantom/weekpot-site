@@ -251,11 +251,12 @@
       Z = scenes.reduce(function (best, z) { return Math.abs(Math.log(a * z.H / z.W)) < Math.abs(Math.log(a * best.H / best.W)) ? z : best; }, scenes[0]);
       if (opts.ground) Z = scenes.filter(function (z) { return !z.upto || rect.width <= z.upto; }).pop();
       cssW = rect.width; cssH = rect.height;
-      canvas.width = Math.round(rect.width * dpr); canvas.height = Math.round(rect.height * dpr);
+      canvas.width = Math.ceil(rect.width * dpr); canvas.height = Math.ceil(rect.height * dpr);
       scale = Math.max(rect.width / Z.W, rect.height / Z.H); offX = (rect.width - Z.W * scale) / 2; offY = rect.height - Z.H * scale; y0 = 0;
       if (opts.ground) { scale = rect.width / Z.W; offX = 0; offY = opts.ground() - 24 - Z.ground * scale; y0 = Math.min(0, -offY / scale); }
       if (opts.focusX !== undefined) offX = clamp(rect.width / 2 - opts.focusX * Z.W * scale, rect.width - Z.W * scale, 0);
-      ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * offX, dpr * offY);
+      var kx = canvas.width / rect.width, ky = canvas.height / rect.height;   // whole pixels: no half-covered last column
+      ctx.setTransform(kx * scale, 0, 0, ky * scale, kx * offX, ky * offY);
       frame(performance.now());
       if (opts.onfit) opts.onfit(api);
     }

@@ -291,7 +291,7 @@ def index(L):
         f'<div class="sec">{mark("produce")}<b>{L["veg"]}</b><span data-sec-left>{L["sec_left"].format(8 - len(ticked))}</span></div>'
         f'<div class="list" role="group" aria-label="{L["phone_label"].format(L["people"][who])}">'
         + "".join(row(it) for it in L["items"]) + row(L["item_cut"], live=False) + '</div></div>')
-    chips = "".join(f'<span class="chip{" ticked" if c[4] else ""}" data-g="{c[5]}" style="--i:{i};--r:{c[3]}deg;{c[1]};{c[2]}"><svg viewBox="-22 -36 44 40"><g class="thing{" has" if c[4] else ""}"><use class="gh" href="#g-{c[5]}"/><use class="re" href="#g-{c[5]}"/></g></svg>{c[0]}<span class="circle">{TICK}</span></span>'
+    chips = "".join(f'<span class="chip ticked" data-g="{c[5]}"{" data-fly" if c[4] else ""} style="--i:{i};--r:{c[3]}deg;{c[1]};{c[2]}"><svg viewBox="-22 -36 44 40"><g class="thing has"><use class="gh" href="#g-{c[5]}"/><use class="re" href="#g-{c[5]}"/></g></svg>{c[0]}<span class="circle">{TICK}</span></span>'
                     for i, c in enumerate(L["chips"]))
     cats = "".join(f'<li>{mark(k)}<b>{n}</b><span class="sum">{s}</span><span class="track"><i style="--w:{w}%"></i></span></li>' for k, n, s, w in L["cats"])
     months = "".join(f'<span class="mo{" now" if j == 3 else ""}"><span class="bar" style="--h:{round(s * .2233)}px"><b>{L["money_fmt"].format(s)}</b></span><span>{m}</span></span>' for j, (m, s) in enumerate(L["budget_months"]))
@@ -407,7 +407,7 @@ def doc(L, page):
 ''' + foot(L, page)
 
 
-# the groceries round the closing promise: name, x, y, tilt, ticked once on view
+# the groceries round the closing promise: name, x, y, tilt, goes into the pot (the recipe of the app's lentil soup)
 CHIPS_EN = [("Potatoes", "left:7%", "top:22%", -4, True, "potato"), ("Mince", "left:13%", "top:43%", 3, False, "mince"), ("Rice", "left:5%", "top:62%", -2, False, "rice"),
             ("Garlic", "left:20%", "top:82%", 4, False, "garlic"), ("Lentils", "right:7%", "top:20%", 3, True, "lentils"), ("Cucumbers", "right:11%", "top:42%", -3, False, "cucumber"),
             ("Onions", "right:5%", "top:62%", 2, True, "onion"), ("Eggs", "right:19%", "top:82%", -4, False, "eggs"), ("Carrots", "left:23%", "top:3%", 2, True, "carrot"),
@@ -416,7 +416,7 @@ CHIPS_EN = [("Potatoes", "left:7%", "top:22%", -4, True, "potato"), ("Mince", "l
 EN = dict(
     lang="en", locale="en_US", dir="", root="", home="", other_root="ru/", other_lang="ru", other_name="Русский",
     title_index="Weekpot: Meal Plan & Budget for iPhone", title_privacy="Privacy policy · Weekpot", title_support="Support · Weekpot",
-    desc_index="Seven home-cooked dishes for the week, one grocery list on both your iPhones, and what you spend on food each month, read from your receipts on your iPhone.",
+    desc_index="Seven home-cooked dishes for the week, one grocery list on two iPhones, and what you spend on food each month, read from your receipts on your iPhone.",
     desc_privacy="Weekpot collects no data. Your household's week stays on your iPhone and in iCloud, open only to you and the people you invite.",
     desc_support="Help with Weekpot: write to the developer.",
     og_alt="Weekpot: your food week, sorted.", skip="Skip to content", nav_label="Main", pages_label="Pages",
@@ -424,7 +424,7 @@ EN = dict(
     badge_alt="Download on the App Store", out="Out now", soon="Coming to the App Store",
     credit="Apple, the Apple logo, App Store, iPhone and iCloud are trademarks of Apple Inc., registered in the U.S. and other countries.",
     h1="Your food week,<br>sorted.",
-    lead="Seven home-cooked dishes, one grocery list on both your iPhones, and what you spend on food, read from your receipts.",
+    lead="Seven home-cooked dishes, one grocery list on two iPhones, and what you spend on food, read from your receipts.",
     all_cooked="All cooked", all_bought="All bought.", food_until="Food until 30 December", cooked_btn="Mark as cooked", recipe="Recipe", next="Next", close="Close",
     again_label="Start the week again", week_label="Seven dishes in cooking order",
     said_cooked="{} cooked. Next: {}.", said_done="{} cooked. All cooked.", said_step="Step {} of {}. {}",
@@ -503,7 +503,7 @@ EN = dict(
          ("Breakfast, lunch or dinner?", "Any dish works for any of them, and the basics for breakfast are on the list too."),
          ("Do I need an account?", "No. Your week stays on your iPhone and in iCloud. To share it, you both need to be signed in to iCloud."),
          ("Is there a subscription?", "No. You buy Weekpot once, for iPhone. There is nothing to buy inside the app."),
-         ("What is the camera for?", "Only for photos of receipts. They are read on your iPhone with Apple's on-device text recognition; Weekpot keeps what it read: the shop, the date, the items and their sums, not the photo.")],
+         ("What is the camera for?", "Only for photos of receipts. They are read on your iPhone with Apple's on-device text recognition; Weekpot keeps what it read: the shop, the date, the items and what they cost, not the photo.")],
     privacy_h="Privacy policy.", support_h="Support.",
 )
 
@@ -520,7 +520,7 @@ EN["privacy_body"] = f'''<p class="when">Effective 22 December 2026</p>
 <li>when you join someone else's household, it is stored in their iCloud, with a copy on your iPhone.</li></ul>
 <p>That storage is covered by Apple's iCloud terms and privacy policy. Deleting the app removes its data from that iPhone; what is in your iCloud can be deleted in the Settings app, under your name, iCloud.</p>
 <h2>The camera and photos</h2>
-<p>Weekpot uses the camera only to photograph receipts; you can also pick a photo of a receipt yourself. The text is read on your iPhone with Apple's on-device text recognition. Weekpot keeps what it read: the shop, the date, the items and their sums. It does not keep or send the photo.</p>
+<p>Weekpot uses the camera only to photograph receipts; you can also pick a photo of a receipt yourself. The text is read on your iPhone with Apple's on-device text recognition. Weekpot keeps what it read: the shop, the date, the items and what they cost. It does not keep or send the photo.</p>
 <h2>No analytics, no third parties</h2>
 <p>Weekpot contains no analytics, advertising or tracking, and no third-party SDKs. It uses no AI service.</p>
 <h2>Children</h2>
@@ -529,7 +529,7 @@ EN["privacy_body"] = f'''<p class="when">Effective 22 December 2026</p>
 <p>If this policy changes, the new version is published on this page with a new date.</p>'''
 
 EN["support_body"] = f'''<div class="mailbox"><b>{MAIL}</b><a class="button" href="mailto:{MAIL}?subject=Weekpot">Write an email</a></div>
-<p>Questions, ideas or something that does not work: write, and I will answer. A screenshot helps.</p>
+<p>Questions, ideas or something that does not work: write, and I will answer. A&nbsp;screenshot helps.</p>
 <h2>Sharing the week</h2>
 <p>In Weekpot's settings, open “Sharing” and invite the other person. Both of you need to be signed in to iCloud. If an invite does not open, check the iCloud sign-in in the Settings app and open the link again.</p>
 <h2>Reading a receipt</h2>
@@ -594,7 +594,7 @@ RU = dict(
     months=["мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя"], month_now_short="дек", budget_line="бюджет 421 €",
     statement="Не расписывай каждый&nbsp;ужин.<br>Кастрюли часто хватает на два&nbsp;дня.",
     ch1_h="Одна неделя<br>на два телефона.",
-    ch1_line="Отметишь в магазине, видно и дома.",
+    ch1_line="Отметишь в магазине, дома сразу видно.",
     proof=dict(id="lentil_soup", name="Чечевичный суп", meals="3 раза на каждого"),
     people=dict(a="Аня", b="Макс"), phone_label="Список: {}",
     items=[dict(k="potato", name="Картофель", amount="1 кг"), dict(k="onion", name="Лук", amount="500 г"),
@@ -635,7 +635,7 @@ RU["privacy_body"] = f'''<p class="when">Действует с 22 декабря
 <h2>Кто делает Weekpot</h2>
 <p>Weekpot делает Никита Сторчай, независимый разработчик. Вопросы об этой политике: <a href="mailto:{MAIL}">{MAIL}</a>.</p>
 <h2>Что получает разработчик</h2>
-<p>Из приложения ничего. Разработчик не получает твои блюда, список, чеки, бюджет и всё остальное, что ты вводишь, и не может их увидеть. Если напишешь письмо, разработчик увидит твой адрес и текст письма.</p>
+<p>Из приложения он не получает ничего: ни блюд, ни списка, ни чеков, ни бюджета, ни остального, что ты вводишь. Увидеть это он тоже не может. Если напишешь письмо, разработчик увидит твой адрес и текст письма.</p>
 <h2>Где хранятся данные</h2>
 <p>Всё, что ты вводишь, хранится на твоём iPhone. Если на iPhone включён iCloud, данные хранятся и там, через Apple CloudKit, чтобы быть на другом твоём iPhone и у тех, с кем ты ими делишься:</p>
 <ul><li>данные семьи хранятся в твоей личной базе iCloud;</li>
@@ -666,7 +666,7 @@ RAW = {"total_fmt", "decimal", "lang", "locale", "dir", "root", "home", "other_r
 
 def glue(v):
     if isinstance(v, str):
-        return re.sub(r'(?<![^\s>«(])([АВИКСУОЯавиксуоя]|[Ии]з|[Нн]а|[Нн]е|[Дд]о|[Зз]а|[Оо]т|[Пп]о|[Вв]о|[Сс]о) ', r'\1&nbsp;', v)
+        return re.sub(r'(?<![^\s>«(])([АВИКСУОЯавиксуоя]|[Ии]з|[Нн]а|[Нн]е|[Дд]о|[Зз]а|[Оо]т|[Пп]о|[Вв]о|[Сс]о|[Нн]и|[Оо]б) ', r'\1&nbsp;', v)
     if isinstance(v, list):
         return [glue(x) for x in v]
     if isinstance(v, tuple):

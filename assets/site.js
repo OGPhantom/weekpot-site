@@ -255,7 +255,7 @@
         scan.style.transform = 'translateY(' + y + 'px)';
         scan.style.opacity = now < t0 ? 0 : k < .9 ? 1 : (1 - k) / .1;
         while (next < rows.length && y >= ys[next]) land();
-        if (k < 1) requestAnimationFrame(step); else { while (next < rows.length) land(); later(300, finish); }
+        if (k < 1) requestAnimationFrame(step); else { while (next < rows.length) land(); label.textContent = again; later(300, finish); }
       })(performance.now());
     }
     btn.addEventListener('click', function () { read(true); });
@@ -289,7 +289,7 @@
   //      bought goes over in an arc into the pot on the page's last fire
   var closing = $('.closing');
   if (closing) (function () {
-    var chips = $$('.chip', closing), first = chips.filter(function (c) { return c.classList.contains('ticked'); });
+    var chips = $$('.chip', closing), into = chips.filter(function (c) { return c.hasAttribute('data-fly') && c.offsetWidth; }), rest = chips.filter(function (c) { return into.indexOf(c) < 0; });
     var stew = $('.stew', closing);
     function buy(c, on, cook) { c.classList.toggle('ticked', on); $('.thing', c).classList.toggle('has', on); if (on && cook) drop(c); }
     function drop(c) {
@@ -306,9 +306,13 @@
         $('.pot', stew).animate([{ transform: 'scale(1)' }, { transform: 'scale(1.025,.955)' }, { transform: 'scale(.992,1.015)' }, { transform: 'scale(1)' }], { duration: 360, easing: 'ease-out' });
       };
     }
-    first.forEach(function (c) { buy(c, false); });
+    chips.forEach(function (c) { buy(c, false); });
     new IntersectionObserver(function (es) { closing.classList.toggle('is-still', !es[es.length - 1].isIntersecting); }).observe(closing);
-    onView($('.display', closing), .5, function () { first.forEach(function (c, i) { later(700 + i * 260, function () { buy(c, true, true); }); }); });
+    // the soup's groceries go in one by one, then the rest of the list is ticked where it is: the shopping is done
+    onView($('.display', closing), .5, function () {
+      into.forEach(function (c, i) { later(700 + i * 260, function () { buy(c, true, true); }); });
+      rest.forEach(function (c, i) { later(1100 + into.length * 260 + i * 90, function () { buy(c, true); }); });
+    });
     chips.forEach(function (c) { c.addEventListener('click', function () { buy(c, !c.classList.contains('ticked'), true); }); });
   })();
 })();

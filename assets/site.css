@@ -185,6 +185,8 @@ ol, ul { padding: 0; list-style: none; }
 .bowl { width: 100%; height: 100%; }
 .wbowls .full { opacity: 0; transform-box: fill-box; transform-origin: 50% 70%; }
 .wbowls.is-full .full { opacity: 1; }
+/* nothing of the scene shows beside the open recipe */
+.wcard:has(.wsheet:not([hidden])) .wbowls { opacity: 0; transition: opacity 200ms var(--text-out); }
 
 .wact { position: absolute; z-index: 2; left: calc(14 * var(--u)); right: calc(14 * var(--u)); top: calc(366 * var(--u)); display: flex; gap: 8px; }
 .wact button { height: max(44px, calc(52 * var(--u))); border: 0; border-radius: 9999px; font: 600 max(14.5px, calc(16.5 * var(--u)))/1 var(--display); white-space: nowrap; cursor: pointer; transition: transform 200ms var(--hover), background-color 200ms var(--hover); }
@@ -514,11 +516,6 @@ div.item { cursor: default; }
   .phone-who { padding: 4px 8px 10px; }
   .sec { height: 44px; }
   .phone .list { height: 128px; }
-  /* the second phone runs on past the panel's lower edge */
-  .paper[data-sync] { overflow: hidden; }
-  .paper[data-sync] .phones { margin-bottom: -48px; }
-  .phone[data-phone="b"] { border-radius: 40px 40px 0 0; }
-  .phone[data-phone="b"]::after { display: none; }
   .phone[data-phone="b"] .list { height: 222px; }
   .link { position: relative; left: auto; top: auto; width: 2px; height: 64px; background: #B58CC4; }
   .wire { display: none; }
@@ -532,7 +529,6 @@ div.item { cursor: default; }
   .pic { padding: 40px 8px 8px; }
   .pic-head { min-height: 260px; width: calc(100% - 32px); }
   .paper { padding: 28px 16px 32px; }
-  .paper[data-sync] .phones { margin-bottom: -32px; }
   .paper-line { font-size: 24px; }
   .closing .plate-soon { font-size: 18px; }
   .hero .lead { font-size: 17px; }
