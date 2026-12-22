@@ -275,6 +275,19 @@ def need(it):
             f'<b>{it["name"]}</b><b class="amount">{it["amount"]}</b><span class="for meta"><span aria-hidden="true">{it["steps"][-1]}</span><span data-steps="{steps}">{it["steps"][-1]}</span></span></li>')
 
 
+# the app's house (its Settings landscape, also drawn on the scenes by land.js) in its light colours: both windows light
+# up, two people at home
+HOUSE = ('<svg class="home" viewBox="16 50 298 172" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round">'
+         '<path d="M62 214V132M62 163L76 146M62 173L44 151" stroke="#7F4A8E" stroke-width="6"/></g><circle cx="62" cy="108" r="30" fill="#7F4A8E"/><circle cx="38" cy="126" r="20" fill="#7F4A8E"/><circle cx="86" cy="126" r="19" fill="#7F4A8E"/>'
+         '<circle cx="54" cy="104" r="21" fill="#A0669F"/><circle cx="36" cy="124" r="15" fill="#A0669F"/><circle cx="79" cy="122" r="13" fill="#A0669F"/>'
+         '<path d="M262 72h15v34h-15zM190 136h104v84H190z" fill="#E6D8EE"/><rect x="259" y="68" width="21" height="7" rx="2" fill="#C4503F"/><path d="M176 96H274Q279 96 282 101L306 140Q309 148 301 148H176Z" fill="#C4503F"/>'
+         '<path d="M112 220V132L156 66L200 132V220Z" fill="#fff"/><path d="M99 149Q113 143 122 126L149 71Q156 59 163 71L190 126Q199 143 213 149" fill="none" stroke="#E2694F" stroke-width="12.5" stroke-linecap="round" stroke-linejoin="round"/>'
+         '<path d="M134 156H178V188H134ZM144 128V108A12 12 0 0 1 168 108V128Z" fill="#8E6BA8"/>'
+         '<path class="full pane" style="--i:0" d="M144 128V108A12 12 0 0 1 168 108V128Z" fill="#FFC766"/><path class="full pane" style="--i:1" d="M134 156H178V188H134Z" fill="#FFC766"/>'
+         '<path d="M156 156V188M134 169.4H178M156 96V128M144 113.6H168" stroke="#fff" stroke-width="3"/><rect x="131" y="189" width="50" height="7" rx="2" fill="#5B2A7A"/>'
+         '<path d="M224 220V174A12.5 12.5 0 0 1 249 174V220Z" fill="#5B2A7A"/><path d="M217 166V218M256 166V218" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M209 166L236.5 146L264 166Q265 170 261 170H212Q208 170 209 166Z" fill="#E2694F"/></svg>')
+
+
 def who(name, states, av):
     """A person in the shared week; the invited one is waited for, then joins (the app's Settings, Sharing)."""
     steps = f' data-steps="{html.escape(json.dumps([html.unescape(t) for t in states], ensure_ascii=False))}"' if len(states) > 1 else ""
@@ -371,6 +384,8 @@ def index(L):
 <!-- ===== Statement: private by design ===== -->
 <section class="statement wrap">
   <p class="h2" data-words>{words(L["private"])}</p>
+  <div class="proof mock" aria-hidden="true">{HOUSE}<span class="txt"><span class="name">{L["at_home"][0]}</span><span class="meta">{L["at_home"][1]}</span></span>
+    <span class="proof-who">{"".join(f'<i class="{c} full" style="--i:{i}">{n[0]}</i>' for i, (n, _, c) in enumerate(L["who"]))}</span></div>
 </section>
 
 <!-- ===== Closing: the promise and the plate, the groceries ticking off round it ===== -->
@@ -472,7 +487,7 @@ EN = dict(
     statement="No meal slots to fill.<br>One pot often lasts two&nbsp;days.",
     ch1_h="One week,<br>two phones.",
     ch1_line="Tick it in the shop, see it at home.",
-    proof=dict(id="lentil_soup", name="Lentil soup", meals="3 meals each"),
+    proof=dict(id="lentil_soup", name="Lentil soup", meals="3 meals each"), at_home=("Your week", "on iPhone and in iCloud"),
     people=dict(a="Anna", b="Max"), phone_label="{}'s list",
     items=[dict(k="potato", name="Potatoes", amount="1 kg"), dict(k="onion", name="Onions", amount="500 g"),
            dict(k="carrot", name="Carrots", amount="500 g", ticked=True), dict(k="cucumber", name="Cucumbers", amount="1 pc")],
@@ -595,7 +610,7 @@ RU = dict(
     statement="Не расписывай каждый&nbsp;ужин.<br>Кастрюли часто хватает на два&nbsp;дня.",
     ch1_h="Одна неделя<br>на два телефона.",
     ch1_line="Отметишь в магазине, дома сразу видно.",
-    proof=dict(id="lentil_soup", name="Чечевичный суп", meals="3 раза на каждого"),
+    proof=dict(id="lentil_soup", name="Чечевичный суп", meals="3 раза на каждого"), at_home=("Твоя неделя", "на iPhone и в iCloud"),
     people=dict(a="Аня", b="Макс"), phone_label="Список: {}",
     items=[dict(k="potato", name="Картофель", amount="1 кг"), dict(k="onion", name="Лук", amount="500 г"),
            dict(k="carrot", name="Морковь", amount="500 г", ticked=True), dict(k="cucumber", name="Огурцы", amount="1 шт.")],

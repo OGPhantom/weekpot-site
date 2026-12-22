@@ -255,6 +255,12 @@ ol, ul { padding: 0; list-style: none; }
 /* one pot, three meals: the bowls fill one after another once the sentence is read */
 .js .proof .full { opacity: 0; transform: translateY(8px); transition: opacity 180ms var(--hover), transform 420ms cubic-bezier(.3, 1.32, .55, 1); transition-delay: calc(700ms + var(--i) * 160ms); }
 .js .statement .h2.in + .proof .full { opacity: 1; transform: none; }
+/* the week at home: the app's house lights a window for each of the two people who see it */
+.proof .home { width: 109px; height: 63px; }
+.proof-who { display: flex; margin-left: 6px; }
+.proof-who i { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font: 600 15px/1 var(--display); color: #fff; }
+.proof-who i + i { margin-left: 6px; }
+.js .proof .pane.full { transform: none; }
 .statement .h2 { max-width: 22em; margin: 0 auto; font-size: clamp(30px, 3.6vw, 48px); text-wrap: balance; }
 .w { display: inline-block; }
 .js [data-words] .w { opacity: .12; filter: blur(6px); transform: translateY(8px); transition: opacity 500ms var(--reveal), filter 500ms var(--reveal), transform 500ms var(--reveal); transition-delay: calc(var(--i) * 32ms); }
@@ -537,6 +543,10 @@ div.item { cursor: default; }
   .check-head { padding-inline: 16px; }
   .proof { gap: 8px; padding: 10px 14px 12px 8px; }
   .proof .pot { width: 58px; height: 47px; }
+  .proof .home { width: 74px; height: 44px; }
+  .proof-who { margin-left: 0; }
+  .proof-who i { width: 28px; height: 28px; font-size: 13px; }
+  .proof-who i + i { margin-left: 4px; }
   .proof .name { font-size: 15px; }
   .proof-bowls { margin-left: 0; gap: 2px; }
   .proof-bowls i { width: 32px; height: 23px; }
