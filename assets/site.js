@@ -191,10 +191,10 @@
     rec.onseen = function () { later(500, function () { read(false); }); };
   })();
 
-  // ==== The shared list is built from the week's dishes: once on view, each row's quantity runs through the
-  //      dishes that need it (300 g, 700 g, 1 kg), swapping on the app's text curves
+  // ==== The shared list is built from the week's dishes: once on view, each row's quantity and price run
+  //      through the dishes that need it (300 g, 700 g, 1 kg), swapping on the app's text curves
   $$('.from').forEach(function (cardEl) {
-    var col = cardEl.closest('[data-rise]'), metas = $$('.meta[data-steps]', cardEl);
+    var col = cardEl.closest('[data-rise]'), metas = $$('[data-steps]', cardEl);
     if (!col || !metas.length) return;
     var plans = metas.map(function (m) { return JSON.parse(m.getAttribute('data-steps')); });
     metas.forEach(function (m, i) { m.textContent = plans[i][0]; });

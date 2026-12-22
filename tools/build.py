@@ -214,8 +214,9 @@ def item(it, pressed=False, button=True):
     tag = "button" if button else "div"
     extra = f' type="button" aria-pressed="{"true" if pressed else "false"}" data-k="{it["k"]}"' if button else ""
     steps = f' data-steps="{html.escape(json.dumps(it["steps"], ensure_ascii=False))}"' if it.get("steps") else ""
+    psteps = f' data-steps="{html.escape(json.dumps(it["psteps"], ensure_ascii=False))}"' if it.get("psteps") else ""
     return (f'<{tag} class="item"{extra}><span class="circle">{TICK}</span><span class="txt"><span class="name">{it["name"]}</span>'
-            f'<span class="meta"{steps}>{it["meta"]}</span></span><span class="price">{it["price"]}</span></{tag}>')
+            f'<span class="meta"{steps}>{it["meta"]}</span></span><span class="price"{psteps}>{it["price"]}</span></{tag}>')
 
 
 def index(L):
@@ -369,7 +370,7 @@ EN = dict(
     credit="Apple, the Apple logo, App Store, iPhone and iCloud are trademarks of Apple Inc., registered in the U.S. and other countries.",
     h1="Your food week,<br>sorted.",
     lead="Seven home-cooked dishes, one grocery list on both your phones, and the food money read from your own receipts.",
-    lasts="Lasts 9 days", all_cooked="All cooked", week_sum="€43.17", cooked_btn="Cooked", again_label="Start the week again",
+    lasts="Lasts 9 days", all_cooked="All cooked.", week_sum="€43.17", cooked_btn="Cooked", again_label="Start the week again",
     week_label="Seven dishes in cooking order",
     said_cooked="{} cooked. Next: {}.", said_done="{} cooked. All cooked.",
     dishes=[
@@ -394,9 +395,10 @@ EN = dict(
            dict(k=4, name="Garlic", meta="1 pack · lentil stew", price="€0.99")],
     ch1_c1_h="One shared list.", ch1_c1_p="Built from the week's dishes and shared by both of you.",
     from_items=[dict(name="Onions", meta="1 kg · potato bake, goulash, lentil stew", price="€0.86",
-                     steps=["300 g · potato bake", "700 g · potato bake, goulash", "1 kg · potato bake, goulash, lentil stew"]),
+                     steps=["300 g · potato bake", "700 g · potato bake, goulash", "1 kg · potato bake, goulash, lentil stew"],
+                     psteps=["€0.26", "€0.60", "€0.86"]),
                 dict(name="Rice", meta="1 kg · chicken in soy sauce, goulash", price="€1.49",
-                     steps=["500 g · chicken in soy sauce", "1 kg · chicken in soy sauce, goulash"])],
+                     steps=["500 g · chicken in soy sauce", "1 kg · chicken in soy sauce, goulash"], psteps=["€0.75", "€1.49"])],
     ch1_c2_h="Only who you invite.", ch1_c2_p="The week lives in your own iCloud and is shared only with the person you invite.",
     who=[("Anna", "owner", "av-a"), ("Max", "in the family", "av-b")], invite="Invite",
     ch2_h="The month's<br>food money.",
@@ -464,7 +466,7 @@ RU = dict(
     credit="Apple, логотип Apple, App Store, iPhone и iCloud являются товарными знаками Apple Inc., зарегистрированными в США и других странах.",
     h1="Неделя еды<br>уже собрана.",
     lead="Семь домашних блюд, один список покупок на двух телефонах и деньги на еду по твоим же чекам.",
-    lasts="Хватит на 9 дней", all_cooked="Всё приготовлено", week_sum="43,17 €", cooked_btn="Приготовлено", again_label="Начать неделю заново",
+    lasts="Хватит на 9 дней", all_cooked="Всё приготовлено.", week_sum="43,17 €", cooked_btn="Приготовлено", again_label="Начать неделю заново",
     week_label="Семь блюд в порядке готовки",
     said_cooked="{}: готово. Дальше: {}.", said_done="{}: готово. Всё приготовлено.",
     dishes=[
@@ -489,9 +491,10 @@ RU = dict(
            dict(k=4, name="Чеснок", meta="1 уп. · рагу", price="0,99 €")],
     ch1_c1_h="Один список.", ch1_c1_p="Собран из блюд недели и общий на двоих.",
     from_items=[dict(name="Лук", meta="1 кг · запеканка, гуляш, рагу", price="0,86 €",
-                     steps=["300 г · запеканка", "700 г · запеканка, гуляш", "1 кг · запеканка, гуляш, рагу"]),
+                     steps=["300 г · запеканка", "700 г · запеканка, гуляш", "1 кг · запеканка, гуляш, рагу"],
+                     psteps=["0,26 €", "0,60 €", "0,86 €"]),
                 dict(name="Рис", meta="1 кг · курица в соевом соусе, гуляш", price="1,49 €",
-                     steps=["500 г · курица в соевом соусе", "1 кг · курица в соевом соусе, гуляш"])],
+                     steps=["500 г · курица в соевом соусе", "1 кг · курица в соевом соусе, гуляш"], psteps=["0,75 €", "1,49 €"])],
     ch1_c2_h="Только для своих.", ch1_c2_p="Неделя живёт в твоём собственном iCloud, и её видит только тот, кого ты пригласишь.",
     who=[("Аня", "владелец", "av-a"), ("Макс", "в семье", "av-b")], invite="Пригласить",
     ch2_h="Деньги на еду<br>за месяц.",
@@ -548,7 +551,7 @@ RU["support_body"] = f'''<div class="mailbox"><b>{MAIL}</b><a class="button" hre
 <p>В Weekpot нет аккаунта, и он ничего не собирает: неделя остаётся на iPhone и в твоём собственном iCloud. Подробнее в <a href="privacy.html">политике конфиденциальности</a>.</p>'''
 
 
-RAW = {"said_cooked", "said_done", "total_fmt", "decimal", "count", "lang", "locale", "dir", "root", "home", "other_root", "other_lang", "steps"}
+RAW = {"said_cooked", "said_done", "total_fmt", "decimal", "count", "lang", "locale", "dir", "root", "home", "other_root", "other_lang", "steps", "psteps"}
 
 
 def glue(v):
@@ -564,6 +567,22 @@ def glue(v):
 
 
 RU = glue(RU)
+
+
+def curl(v):
+    """English texts get the typographic apostrophe (month’s, Apple’s); markup and the script's JSON are untouched."""
+    if isinstance(v, str):
+        return re.sub(r"(?<=[A-Za-z])'(?=[a-z])", "\u2019", v)
+    if isinstance(v, list):
+        return [curl(x) for x in v]
+    if isinstance(v, tuple):
+        return tuple(curl(x) for x in v)
+    if isinstance(v, dict):
+        return {k: (x if k in RAW else curl(x)) for k, x in v.items()}
+    return v
+
+
+EN = curl(EN)
 
 
 def data_script(L):
