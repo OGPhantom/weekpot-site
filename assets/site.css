@@ -118,10 +118,10 @@ a.store-plate:hover { transform: translateY(-2px); }
 .hero h1 { max-width: 14ch; margin: 0 auto; }
 .hero .lead { max-width: 34em; margin: 20px auto 0; color: var(--cream-2); text-wrap: balance; }
 .hero .store { margin-top: 32px; }
-.stage { position: relative; width: min(1200px, 100% - 2 * var(--gutter)); margin: 64px auto 0; height: 700px; pointer-events: none; }
+.stage { position: relative; width: min(1200px, 100% - 2 * var(--gutter)); margin: 64px auto 0; height: 728px; pointer-events: none; }
 .stage > * { pointer-events: auto; }
 .float { position: absolute; top: 0; }
-.float-week { left: 50%; margin-left: -190px; z-index: 2; }
+.float-week { left: 50%; transform: translateX(-50%); z-index: 2; }
 .float-cart { right: calc(50% + 214px); top: 96px; transform: rotate(-2.5deg); z-index: 1; }
 .float-month { left: calc(50% + 214px); top: 140px; transform: rotate(2deg); z-index: 1; }
 
@@ -131,64 +131,115 @@ a.store-plate:hover { transform: translateY(-2px); }
 .dusk { position: relative; overflow: hidden; background: var(--dusk); border-radius: 32px; }
 .dusk .hills { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 60px; }
 
-/* The week card (the app's WeekDishesCard): every dish in cooking order; the next one is a window onto the sky
-   with the sun low behind the rows under it. «Cooked» turns the window into a ticked row, the next dish opens and
-   the sun goes down to it. Rows never change places; the card keeps its height. */
-.wcard { width: 380px; padding: 20px 0 62px; box-shadow: var(--float); --row: 62px; --win: 128px; }
-.wcard-head { position: relative; z-index: 3; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; height: 44px; padding: 0 22px 14px; }
-.wcard-title { font: 700 24px/30px var(--display); letter-spacing: -.01em; white-space: nowrap; }
-.wcard-sum { font: 600 17px/21px var(--display); font-variant-numeric: tabular-nums; }
-.again { position: absolute; right: 14px; top: -8px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--panel); color: var(--ink); display: grid; place-items: center; cursor: pointer; box-shadow: var(--panel-shadow); opacity: 0; visibility: hidden; transition: opacity 300ms var(--text-in) 30ms, visibility 0s 330ms, transform 200ms var(--hover); }
-.again svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.again:hover { transform: rotate(-30deg); }
-.wcard.is-done .again { opacity: 1; visibility: visible; transition: opacity 300ms var(--text-in) 30ms, visibility 0s, transform 200ms var(--hover); }
-.wcard.is-done .wcard-sum { opacity: 0; }
-.wcard-sum, .wcard-title { transition: opacity 300ms var(--text-in) 30ms; }
-.wcard.swap-title .wcard-title { transition: opacity 120ms var(--text-out); }
-.wcard.swap-title .wcard-title { opacity: 0; }
-.wrows { position: relative; margin: 0 12px; height: calc(6 * var(--row) + var(--win)); }
-.wsky { position: absolute; inset: 0; pointer-events: none; }
-.wsun { position: absolute; right: 22px; top: 0; width: 124px; height: 124px; margin-top: -62px; border-radius: 50%; background: var(--sun); transform: translateY(var(--sun-y, 0px)); transition: transform 800ms var(--sunset); }
-.wpanel { position: absolute; left: 0; right: 0; top: 0; height: 0; border-radius: 22px; background: var(--panel); box-shadow: var(--panel-shadow); transform: translateY(var(--y, 0px)); transition: transform 800ms var(--sunset), height 800ms var(--sunset), opacity 300ms var(--fade); }
-.wpanel[data-h="0"] { opacity: 0; }
-.wrow { position: relative; z-index: 2; height: var(--row); padding: 0 16px; display: flex; align-items: center; gap: 12px; transition: height 800ms var(--sunset); }
-.wrow.is-open { height: var(--win); align-items: flex-start; padding-top: 14px; flex-direction: column; gap: 12px; }
-.wrow + .wrow::before { content: ""; position: absolute; left: 70px; right: 16px; top: 0; height: 1px; background: var(--hair); transition: opacity 200ms var(--hover); }
-.wrow.is-open::before, .wrow.is-open + .wrow::before { opacity: 0; }
-.wrow:not(.is-cooked) .tick, .wrow.is-cooked .thumb { display: none; }
-.wrows.no-anim *, .wrows.no-anim { transition: none !important; }
-.wrow .in { display: flex; align-items: center; gap: 12px; width: 100%; min-width: 0; transition: opacity 300ms var(--text-in) 30ms; }
-.wrows.swapping .wrow.moving .in { opacity: 0; transition: opacity 120ms var(--text-out); }
-.thumb { flex: none; position: relative; overflow: hidden; width: 40px; height: 40px; border-radius: 13px; background: linear-gradient(160deg, var(--a), var(--b)); }
-.thumb::before { content: ""; position: absolute; left: 50%; top: 43%; width: 43%; height: 43%; border-radius: 50%; background: rgba(255, 255, 255, .75); transform: translate(-50%, -50%); }
-.thumb::after { content: ""; position: absolute; left: -15%; right: -15%; bottom: -33%; height: 62%; border-radius: 50%; background: rgba(42, 18, 56, .35); }
-.thumb.meat { --a: #F3B48C; --b: #C9637A; } .thumb.grain { --a: #E9C79A; --b: #A8704E; } .thumb.veg { --a: #CFE3A0; --b: #7FA15A; } .thumb.fish { --a: #B9CDF2; --b: #6E86C9; }
-.tick { flex: none; width: 40px; height: 40px; border-radius: 13px; background: var(--accent); display: grid; place-items: center; }
-.tick svg { width: 20px; height: 20px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.wrow .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.wrow .line { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; white-space: nowrap; }
-.wrow .name { font: 600 16px/20px var(--display); white-space: nowrap; }
-.wrow .price { font: 600 15px/17px var(--display); font-variant-numeric: tabular-nums; }
-.wrow.is-cooked .meta { color: var(--accent); }
-.wrow.is-cooked .price { display: none; }
-.wrow.is-open .thumb, .wrow.is-open .tick { display: none; }
-.wrow.is-open .name { font: 700 22px/27px var(--display); letter-spacing: -.01em; }
-.wrow.is-open .meta { color: rgba(42, 18, 56, .72); }
-.wrow.is-open .price { font-size: 17px; }
-.cook { display: none; height: 48px; padding: 0 24px; border: 0; border-radius: 9999px; background: var(--accent); color: #fff; font: 600 17px/1 var(--display); cursor: pointer; box-shadow: 0 6px 16px -6px rgba(59, 29, 82, .5); transition: transform 200ms var(--hover), box-shadow 200ms var(--hover), opacity 300ms var(--text-in) 30ms; }
-.wrow.is-open .cook { display: inline-flex; align-items: center; }
-.cook:hover { transform: translateY(-2px); box-shadow: 0 10px 22px -8px rgba(59, 29, 82, .6); }
-.cook:active { transform: translateY(1px) scale(.98); }
-.wrows.swapping .wrow.moving .cook { opacity: 0; transition: opacity 120ms var(--text-out); }
-.wrow.is-cooked .tick { animation: pop 250ms var(--pop) both; }
-.wrow.was-cooked .tick { animation: none; }
-@keyframes pop { from { transform: scale(.6); } to { transform: scale(1); } }
+/* The app's drawings, once in the page (tools/drawings.json); every picture is a <use> of them */
+.art { position: absolute; }
 
-/* the cart and the month, as they look in the app (still) */
+/* The pot card (the app's Dishes tab, «Котелок на огне»): the dish on the fire is the one to cook, the bowls beside it
+   are its portions, the other six wait below. «Mark as cooked» drops the lid, fills the bowls, and the next dish
+   comes to the fire. Every length is in --u, one point of the app's 378 pt card, so the phone gets the same card. */
+.wcard { --w: min(378px, 100vw - 40px); --u: calc(var(--w) / 378); position: relative; overflow: hidden; width: var(--w); height: calc(654 * var(--u)); border-radius: calc(32 * var(--u)); background: #42205D; box-shadow: var(--float); }
+.wcard svg { overflow: visible; }
+.wcard::after { content: ""; position: absolute; z-index: 3; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255, 244, 232, .12); pointer-events: none; }
+.wland, .wlay { position: absolute; left: 0; top: 0; width: 100%; }
+.wland { height: 100%; }
+.wlay { height: calc(420 * var(--u)); pointer-events: none; }
+.wland .night { opacity: 0; transition: opacity 900ms var(--fade); }
+.wland .sunset { transition: transform 900ms var(--sunset); }
+.wcard.is-done .night { opacity: 1; }
+.wcard.is-done .sunset { transform: translateY(74px); }
+.wtitle { position: absolute; z-index: 2; left: calc(22 * var(--u)); right: calc(22 * var(--u)); top: calc(18 * var(--u)); transition: opacity 300ms var(--text-in) 30ms, color 300ms var(--fade); }
+.wtitle h2 { font: 700 calc(27 * var(--u))/calc(32 * var(--u)) var(--display); letter-spacing: -.2px; white-space: nowrap; }
+.wtitle p { margin-top: 3px; font: 500 max(14px, calc(16 * var(--u)))/calc(21 * var(--u)) var(--display); }
+.wcard.swap .wtitle, .wcard.swap .wbowls { opacity: 0; transition: opacity 120ms var(--text-out); }
+.wcard.is-done .wtitle { color: #FFF6EC; }
+.fire, .fl { transform-box: fill-box; transform-origin: 50% 100%; }
+.fl.a { animation: flame 1.3s ease-in-out infinite alternate; }
+.fl.b { animation: flame .9s ease-in-out infinite alternate-reverse; }
+.fl.c { animation: flame .7s ease-in-out infinite alternate; }
+@keyframes flame { from { transform: skewX(-2deg); } 50% { transform: scale(.96, 1.06) skewX(1.5deg); } to { transform: scale(1.03, .95) skewX(3deg); } }
+.wcard.is-done .fire { opacity: 0; }
+.wcard.is-still .fl, .wcard.is-still .steam path { animation-play-state: paused; }
+
+/* placed with `translate`, so a dish that changes place never counts as a layout shift */
+.wd button { position: absolute; left: 0; top: 0; translate: calc((8 + 122 * var(--c)) * var(--u)) calc((436 + 104 * var(--r)) * var(--u)); width: calc(118 * var(--u)); height: calc(102 * var(--u)); padding: 0; border: 0; border-radius: 14px; background: none; text-align: center; cursor: pointer; }
+.wd[data-slot="1"] { --c: 0; --r: 0; } .wd[data-slot="2"] { --c: 1; --r: 0; } .wd[data-slot="3"] { --c: 2; --r: 0; }
+.wd[data-slot="4"] { --c: 0; --r: 1; } .wd[data-slot="5"] { --c: 1; --r: 1; } .wd[data-slot="6"] { --c: 2; --r: 1; }
+.wd[data-slot="0"] button { translate: calc(2 * var(--u)) calc(73 * var(--u)); width: calc(236 * var(--u)); height: calc(192 * var(--u)); z-index: 1; }
+.wp { position: absolute; left: 0; top: 0; translate: calc(18 * var(--u)) 0; width: calc(82 * var(--u)); height: calc(66.7 * var(--u)); transform-origin: 0 0; }
+.wd[data-slot="0"] .wp { translate: none; width: 100%; height: 100%; }
+.wd.is-flying button { z-index: 3; }
+.pot { width: 100%; height: 100%; transform-origin: 50% 100%; }
+.pot .lid { opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; }
+.is-cooked .pot .lid { opacity: 1; }
+.is-cooked .pot .food { opacity: 0; }
+.steam { opacity: 0; transform: scaleY(.78); transform-box: fill-box; transform-origin: 50% 100%; transition: opacity 200ms var(--fade); }
+.wd[data-slot="0"]:not(.is-cooked):not(.is-lidded) .steam { opacity: 1; }
+.steam path { animation: steam 2.6s ease-in-out infinite; }
+.steam path:nth-child(2) { animation-delay: -.9s; } .steam path:nth-child(3) { animation-delay: -1.7s; }
+@keyframes steam { 0% { transform: translateY(9px); opacity: 0; } 45% { opacity: .4; } 100% { transform: translateY(-9px); opacity: 0; } }
+.wd:not([data-slot="0"]) button::before { content: ""; position: absolute; left: calc(22 * var(--u)); top: calc(55 * var(--u)); width: calc(74 * var(--u)); height: calc(13 * var(--u)); border-radius: 50%; background: rgba(0, 0, 0, .2); }
+.wd:not([data-slot="0"]):not(.is-cooked) .pot { transition: transform 200ms var(--hover); }
+.wd:not([data-slot="0"]):not(.is-cooked) button:hover .pot { transform: translateY(-3px); }
+.wn { position: absolute; left: 0; right: 0; top: calc(69 * var(--u)); font: 500 max(13px, calc(14 * var(--u)))/max(15px, calc(16 * var(--u))) var(--display); color: #fff; transition: opacity 300ms var(--text-in) 200ms, color 300ms var(--fade); }
+.is-cooked .wn { color: #DCCBEA; }
+.wd[data-slot="0"] .wn, .is-flying .wn { opacity: 0; transition: none; }
+.ok { position: absolute; left: calc(76 * var(--u)); top: calc(44 * var(--u)); width: calc(22 * var(--u)); height: calc(22 * var(--u)); border-radius: 50%; background: #fff; display: grid; place-items: center; opacity: 0; transform: scale(.5); }
+.ok svg { width: 62%; height: 62%; fill: none; stroke: var(--accent); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+.wd.is-cooked:not([data-slot="0"]):not(.is-flying) .ok { opacity: 1; transform: none; transition: opacity 150ms var(--hover), transform 250ms var(--pop); }
+
+/* the portions on the rug: three or two meals for each of the two, hers a little smaller */
+.wbowls { position: absolute; left: 0; top: 0; transition: opacity 300ms var(--text-in) 30ms; }
+.wbowls i { position: absolute; left: calc(var(--x) * var(--u)); top: calc((var(--y) - 8) * var(--u)); width: calc(var(--s) * var(--u)); height: calc(var(--s) * .72 * var(--u)); }
+.wbowls[data-n="3"] i:nth-child(1) { --x: 250; --y: 278; --s: 40; } .wbowls[data-n="3"] i:nth-child(2) { --x: 290; --y: 278; --s: 40; } .wbowls[data-n="3"] i:nth-child(3) { --x: 330; --y: 278; --s: 40; }
+.wbowls[data-n="3"] i:nth-child(4) { --x: 236; --y: 314; --s: 48; } .wbowls[data-n="3"] i:nth-child(5) { --x: 283; --y: 316; --s: 48; } .wbowls[data-n="3"] i:nth-child(6) { --x: 330; --y: 314; --s: 48; }
+.wbowls[data-n="2"] i:nth-child(1) { --x: 256; --y: 280; --s: 46; } .wbowls[data-n="2"] i:nth-child(2) { --x: 306; --y: 280; --s: 46; }
+.wbowls[data-n="2"] i:nth-child(3) { --x: 246; --y: 314; --s: 58; } .wbowls[data-n="2"] i:nth-child(4) { --x: 308; --y: 314; --s: 58; }
+.bowl { width: 100%; height: 100%; }
+.wbowls .full { opacity: 0; transform-box: fill-box; transform-origin: 50% 70%; }
+.wbowls.is-full .full { opacity: 1; }
+
+.wact { position: absolute; z-index: 2; left: calc(14 * var(--u)); right: calc(14 * var(--u)); top: calc(366 * var(--u)); display: flex; gap: 8px; }
+.wact button { height: max(44px, calc(52 * var(--u))); border: 0; border-radius: 9999px; font: 600 max(14.5px, calc(16.5 * var(--u)))/1 var(--display); white-space: nowrap; cursor: pointer; transition: transform 200ms var(--hover), background-color 200ms var(--hover); }
+.wcook, .again { flex: 1; padding: 0; background: #fff; color: #4A1F66; }
+.wrecipe { padding: 0 calc(20 * var(--u)); background: rgba(255, 255, 255, .16); color: #fff; }
+.wact button:hover { transform: translateY(-2px); }
+.wact button:active { transform: translateY(1px) scale(.98); }
+.wrecipe:hover { background: rgba(255, 255, 255, .24); }
+.wcard [hidden] { display: none; }
+
+/* «Рецепт», cooked step by step: the steps lie on top of each other, so the sheet keeps the height of the tallest */
+.wsheet { position: absolute; z-index: 4; left: 8px; right: 8px; bottom: 8px; min-height: calc(286 * var(--u)); display: flex; flex-direction: column; padding: 8px 8px 12px 20px; border-radius: calc(24 * var(--u)); background: var(--panel); box-shadow: 0 -10px 40px rgba(20, 10, 40, .28); }
+.ws-top { display: flex; align-items: center; justify-content: space-between; min-height: 44px; font: 600 16px/20px var(--display); }
+.ws-x { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.ws-x svg { width: 30px; height: 30px; padding: 5px; border-radius: 50%; background: var(--page); fill: none; stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round; transition: background-color 200ms var(--hover); }
+.ws-x:hover svg { background: var(--hair); }
+.ws-bars { display: flex; gap: 5px; margin: 4px 12px 0 0; }
+.ws-bars i { flex: 1; height: 5px; border-radius: 3px; background: var(--hair); transition: background-color 300ms var(--fade); }
+.ws-bars i.on { background: var(--accent); }
+.ws-steps { flex: 1; display: grid; align-items: center; margin: 12px 12px 14px 0; font: 500 max(17px, calc(19 * var(--u)))/1.38 var(--display); text-wrap: pretty; }
+.ws-steps p { grid-area: 1 / 1; opacity: 0; transition: opacity 120ms var(--text-out); }
+.ws-steps p.on { opacity: 1; transition: opacity 300ms var(--text-in) 130ms; }
+.ws-steps b { font-weight: 600; color: var(--accent); }
+.ws-next { flex: none; height: max(44px, calc(52 * var(--u))); margin-right: 12px; border: 0; border-radius: 9999px; background: var(--accent); color: #fff; font: 600 max(15px, calc(16.5 * var(--u)))/1 var(--display); cursor: pointer; transition: transform 200ms var(--hover), box-shadow 200ms var(--hover); box-shadow: 0 6px 16px -6px rgba(59, 29, 82, .5); }
+.ws-next:hover { transform: translateY(-2px); box-shadow: 0 10px 22px -8px rgba(59, 29, 82, .6); }
+
+/* «Полка дома» (the app's List tab): every product has its place at home, a silhouette until it is bought */
+.shelf { --s: 300px; --u: calc(var(--s) / 378); position: relative; overflow: hidden; width: var(--s); height: calc(252 * var(--u)); border-radius: calc(32 * var(--u)); background: #F0B09C; }
+.shelf > svg { width: 100%; height: 100%; }
+.shelf-head { position: absolute; left: calc(22 * var(--u)); top: calc(17 * var(--u)); }
+.shelf-head b { display: block; font: 700 calc(22 * var(--u))/calc(28 * var(--u)) var(--display); white-space: nowrap; }
+.shelf-head span { display: block; font: 500 calc(15 * var(--u))/calc(20 * var(--u)) var(--display); }
+.shelf-shop { position: absolute; right: calc(12 * var(--u)); top: calc(12 * var(--u)); display: flex; align-items: center; height: calc(44 * var(--u)); padding: 0 calc(15 * var(--u)); border-radius: 9999px; background: rgba(255, 255, 255, .5); font: 600 calc(15 * var(--u))/1 var(--display); }
+.gh { --g: #5B2A7A; --h: #B596C4; opacity: .36; }
+.thing .re { opacity: 0; transform: translateY(-12px); transition: opacity 180ms, transform 420ms cubic-bezier(.3, 1.32, .55, 1); }
+.thing.has .re { opacity: 1; transform: none; }
+.thing.has .gh { opacity: 0; transition: opacity 200ms 200ms; }
+.mini-shelf { --s: 320px; border-radius: 27px; box-shadow: var(--float); }
+.mini-shelf .shelf { --s: 320px; }
+
+/* the month, as it looks in the app (still) */
 .mini { width: 320px; padding: 20px 20px 0; box-shadow: var(--float); }
 .mini-head { display: flex; justify-content: space-between; align-items: baseline; font: 700 22px/28px var(--display); }
-.mini-sub { display: flex; justify-content: space-between; margin-top: 4px; font: 500 14px/18px var(--display); color: rgba(42, 18, 56, .85); }
-.mini svg.route { width: calc(100% + 40px); margin: 6px -20px 0; height: 132px; }
 .mini .m-name { font: 700 20px/24px var(--display); }
 .mini .m-sum { margin-top: 2px; font: 700 40px/44px var(--display); letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
 .mini .m-left { margin-top: 6px; font: 600 15px/19px var(--display); }
@@ -198,12 +249,16 @@ a.store-plate:hover { transform: translateY(-2px); }
 /* ==== Statements: one large sentence, revealed word by word as it comes in ==== */
 .statement { padding: clamp(80px, 9vw, 128px) 0; text-align: center; }
 .statement + .closing { margin-top: calc(-1 * clamp(48px, 8vw, 120px)); }
-.proof { display: inline-flex; align-items: center; gap: 12px; margin-top: 40px; padding: 10px 22px 10px 10px; border-radius: 22px; background: var(--panel); box-shadow: var(--lift); text-align: left; }
+.proof { display: inline-flex; align-items: center; gap: 14px; margin-top: 40px; padding: 10px 24px 12px 14px; border-radius: 24px; background: var(--dusk); box-shadow: var(--lift); text-align: left; }
+.proof .pot { width: 78px; height: 63px; overflow: visible; }
 .proof .txt { display: flex; flex-direction: column; gap: 2px; }
 .proof .name { font: 600 16px/20px var(--display); }
 .proof .meta { color: var(--accent); }
-.js .statement .h2 + .proof .tick svg { opacity: 0; transform: scale(.5); transition: opacity 150ms var(--hover) 700ms, transform 250ms var(--pop) 700ms; }
-.js .statement .h2.in + .proof .tick svg { opacity: 1; transform: none; }
+.proof-bowls { display: flex; gap: 4px; align-self: flex-end; margin-left: 6px; }
+.proof-bowls i { width: 46px; height: 33px; }
+/* one pot, three meals: the bowls fill one after another once the sentence is read */
+.js .proof .full { opacity: 0; transform: translateY(8px); transition: opacity 180ms var(--hover), transform 420ms cubic-bezier(.3, 1.32, .55, 1); transition-delay: calc(700ms + var(--i) * 160ms); }
+.js .statement .h2.in + .proof .full { opacity: 1; transform: none; }
 .statement .h2 { max-width: 22em; margin: 0 auto; font-size: clamp(30px, 3.6vw, 48px); text-wrap: balance; }
 .w { display: inline-block; }
 .js [data-words] .w { opacity: .12; filter: blur(6px); transform: translateY(8px); transition: opacity 500ms var(--reveal), filter 500ms var(--reveal), transform 500ms var(--reveal); transition-delay: calc(var(--i) * 32ms); }
@@ -234,40 +289,46 @@ a.store-plate:hover { transform: translateY(-2px); }
 .js [data-rise].in { opacity: 1; filter: none; transform: none; }
 .gap { height: clamp(96px, 10vw, 140px); }
 
-/* two phones, one list (the app's List screen), the iCloud link drawn between them */
+/* two phones, one list (the app's List tab: the shelf, then the aisle's lines), the iCloud link drawn between them;
+   the screen goes on past the phone's lower edge, as a list does */
 .phones { position: relative; display: flex; justify-content: center; gap: clamp(40px, 9vw, 140px); margin-top: 36px; }
-.phone { width: 300px; border-radius: 40px; background: var(--page); padding: 12px; box-shadow: 0 0 0 6px var(--ink), 0 18px 36px -14px rgba(42, 18, 56, .45); }
+.phone { --p: 300px; width: var(--p); overflow: hidden; border-radius: 40px; background: var(--page); padding: 12px 12px 0; box-shadow: 0 0 0 6px var(--ink), 0 18px 36px -14px rgba(42, 18, 56, .45); }
+.phone .shelf { --s: calc(var(--p) - 24px); }
 .phone-who { display: flex; align-items: center; gap: 8px; padding: 6px 8px 12px; font: 600 14px/1 var(--display); }
 .phone-who i { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 600 13px/1 var(--display); font-style: normal; color: #fff; }
-.phone-who .count { margin-left: auto; color: var(--ink-2); font-weight: 500; font-variant-numeric: tabular-nums; }
-.list { border-radius: 22px; background: var(--panel); box-shadow: 0 12px 28px -6px rgba(59, 29, 82, .10); }
-.item { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 14px; border: 0; background: none; text-align: left; cursor: pointer; border-radius: 0; }
-.item:first-child { border-radius: 22px 22px 0 0; } .item:last-child { border-radius: 0 0 22px 22px; }
-.item + .item::before { content: ""; position: absolute; left: 50px; right: 14px; top: 0; height: 1px; background: var(--hair); }
+.sec { display: flex; align-items: center; gap: 8px; height: 48px; padding: 4px 6px 0; font: 600 16px/20px var(--display); }
+.sec svg { flex: none; width: 26px; height: 26px; }
+.sec span { margin-left: auto; font: 500 13px/17px var(--display); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.list { height: 222px; border-radius: 20px 20px 0 0; background: var(--panel); box-shadow: 0 12px 28px -6px rgba(59, 29, 82, .10); }
+.item { position: relative; display: flex; align-items: center; gap: 10px; width: 100%; height: 46px; padding: 0 12px; border: 0; background: none; text-align: left; cursor: pointer; border-radius: 0; }
+.item + .item::before { content: ""; position: absolute; left: 46px; right: 12px; top: 0; height: 1px; background: var(--hair); }
 .item:hover .circle { box-shadow: inset 0 0 0 2px var(--accent); }
 .item:focus-visible { outline-offset: -2px; border-radius: 14px; }
+div.item { cursor: default; }
 .circle { flex: none; width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 2px #CFC6D8; display: grid; place-items: center; transition: background-color 200ms var(--hover), box-shadow 200ms var(--hover); }
 .circle svg { width: 13px; height: 13px; fill: none; stroke: #fff; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transform: scale(.5); transition: opacity 150ms var(--hover), transform 250ms var(--pop); }
 .item[aria-pressed="true"] .circle { background: var(--accent); box-shadow: none; }
 .item[aria-pressed="true"] .circle svg { opacity: 1; transform: none; }
-.item .txt { flex: 1; min-width: 0; }
-.item .name { display: block; font: 600 16px/20px var(--display); white-space: nowrap; transition: color 200ms var(--hover); }
-.item .meta { display: block; white-space: nowrap; }
-.item .price { font: 600 15px/1 var(--display); font-variant-numeric: tabular-nums; transition: color 200ms var(--hover); }
-.item .meta { transition: color 200ms var(--hover); }
-.item[aria-pressed="true"] .name, .item[aria-pressed="true"] .price, .item[aria-pressed="true"] .meta { color: rgba(42, 18, 56, .42); }
+.item .name { flex: 1; min-width: 0; font: 500 15px/20px var(--display); white-space: nowrap; transition: color 200ms var(--hover); }
+.amount { font: 600 15px/20px var(--display); white-space: nowrap; font-variant-numeric: tabular-nums; transition: color 200ms var(--hover); }
+.more { flex: none; width: 6px; height: 11px; fill: none; stroke: #9C93A6; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.item[aria-pressed="true"] .name, .item[aria-pressed="true"] .amount { color: var(--ink-2); font-weight: 500; }
 .link-arc { position: absolute; left: 50%; top: 42%; width: clamp(80px, 12vw, 180px); height: 90px; transform: translate(-50%, -50%); overflow: visible; pointer-events: none; }
 .link-arc path { fill: none; stroke: #D9CFE3; stroke-width: 2; stroke-dasharray: 2 7; stroke-linecap: round; }
 .link-arc circle { fill: var(--accent); opacity: 0; }
 
-/* chapter one's columns: where an item comes from, who shares the week */
-.card .list { background: none; box-shadow: none; border-radius: 0; margin: -6px -6px; }
-.from .item { cursor: default; padding: 10px 6px; }
-.from .item .meta { white-space: normal; }
-.from .item [data-steps] { transition: opacity 300ms var(--text-in) 30ms; }
-.from .item [data-steps].out { opacity: 0; transition: opacity 120ms var(--text-out); }
-.from .item + .item::before { left: 42px; right: 6px; }
-.from .item:hover { background: none; }
+/* chapter one's columns: what a product is for, who shares the week */
+.need { display: grid; grid-template-columns: 56px 1fr auto; grid-template-rows: 1fr auto auto 1fr; column-gap: 14px; row-gap: 2px; min-height: 84px; padding-block: 10px; }
+.need + .need { border-top: 1px solid var(--hair); }
+.need > svg { grid-row: 1 / 5; align-self: center; width: 56px; height: 56px; border-radius: 16px; }
+.need b { grid-row: 2; font: 600 16px/20px var(--display); }
+.need .amount { font-size: 15px; }
+/* the finished line holds the room, so the card never grows while the dishes come in */
+.need .for { grid-row: 3; grid-column: 2 / 4; display: grid; text-wrap: pretty; }
+.need .for > * { grid-area: 1 / 1; }
+.need .for > :first-child { visibility: hidden; }
+.need [data-steps] { transition: opacity 300ms var(--text-in) 30ms; }
+.need [data-steps].out { opacity: 0; transition: opacity 120ms var(--text-out); }
 .who-row { display: flex; align-items: center; gap: 12px; min-height: 56px; }
 .who-row + .who-row { border-top: 1px solid var(--hair); }
 .who-row i { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font: 600 15px/1 var(--display); font-style: normal; color: #fff; flex: none; }
@@ -309,7 +370,7 @@ a.store-plate:hover { transform: translateY(-2px); }
 .check-foot { display: flex; justify-content: space-between; padding: 14px 4px 10px; font: 600 16px/1 var(--display); }
 .check-foot b { font-variant-numeric: tabular-nums; }
 
-/* chapter two's columns: the budget the receipts make, where it went */
+/* chapter two's columns: the budget, where it went */
 .card.budget { display: flex; flex-direction: column; }
 .months { flex: 1; display: flex; align-items: flex-end; gap: 10px; min-height: 150px; position: relative; padding-top: 22px; }
 .months .mo { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; height: 100%; justify-content: flex-end; }
@@ -412,7 +473,7 @@ a.store-plate:hover { transform: translateY(-2px); }
   .slip-wrap .slip { width: 190px; margin: 0 auto; }
   .faq { grid-template-columns: 1fr; gap: 24px; }
   .phones { gap: 52px; }
-  .phone { width: 276px; }
+  .phone { --p: 276px; }
   .link-arc { width: 44px; }
   /* the groceries leave the sides and sit in a loose row above the promise */
   .closing { min-height: 0; padding: 40px 0 72px; }
@@ -421,22 +482,21 @@ a.store-plate:hover { transform: translateY(-2px); }
 }
 @media (max-width: 680px) {
   .links > a { display: none; }
-  /* the phones stack with the link between them, three items each, so both fit one screen */
-  .phones { flex-direction: column; align-items: center; gap: 8px; }
-  .phone { width: 100%; max-width: 320px; }
-  .phone .item:nth-child(n+4) { display: none; }
-  .phone .item:nth-child(3) { border-radius: 0 0 22px 22px; }
-  .link-arc { position: relative; left: auto; top: auto; width: 56px; height: 28px; margin: 14px auto; transform: rotate(90deg); }
+  /* the phones stack with the link between them, two items and the start of a third each, so a tick on the first one
+     and the shelf of the second are on the screen together */
+  .phones { flex-direction: column; align-items: center; gap: 4px; }
+  .phone { --p: min(300px, 100vw - 88px); }
+  .phone-who { padding: 4px 8px 10px; }
+  .sec { height: 44px; }
+  .phone .list { height: 128px; }
+  .link-arc { position: relative; left: auto; top: auto; width: 56px; height: 28px; margin: 12px auto; transform: rotate(90deg); }
 }
 @media (max-width: 560px) {
   .hero { padding-top: 112px; }
   .display { font-size: 40px; line-height: 1.12; }
   .h2 { font-size: 32px; }
   .hero .lead { font-size: 17px; }
-  .stage { margin-top: 48px; height: 640px; }
-  .wcard { width: 335px; }
-  .float-week { margin-left: -167.5px; }
-  .wrow.is-open .name { font-size: 20px; }
+  .stage { margin-top: 48px; height: calc(654 * (100vw - 40px) / 378 + 60px); }
   .pic { padding: 40px 8px 8px; }
   .pic-head { min-height: 260px; padding: 0 16px; }
   .paper { padding: 28px 16px 32px; }
@@ -445,7 +505,12 @@ a.store-plate:hover { transform: translateY(-2px); }
   .check li { padding: 0 12px; }
   .check li .nm { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
   .check li .meta { margin-left: 0; }
-  .phone { width: 100%; max-width: 320px; }
+  .proof { gap: 8px; padding: 10px 14px 12px 8px; }
+  .proof .pot { width: 58px; height: 47px; }
+  .proof .name { font-size: 15px; }
+  .proof-bowls { margin-left: 0; gap: 2px; }
+  .proof-bowls i { width: 32px; height: 23px; }
+  .budget .mini-head { font-size: 20px; white-space: nowrap; }
   .statement .h2 { font-size: 28px; }
   .chip:nth-child(n+7) { display: none; }
   .foot { min-height: 0; justify-content: flex-start; gap: 48px; padding-bottom: 210px; }
@@ -457,25 +522,37 @@ a.store-plate:hover { transform: translateY(-2px); }
   .doc-top .wrap { align-items: flex-start; padding-top: 92px; padding-bottom: 0; }
   .doc-top .display { font-size: 30px; }
 }
-@media (max-width: 370px) {
-  .wcard { width: 320px; }
-  .float-week { margin-left: -160px; }
+/* a 320 px screen (Display Zoom on a small iPhone): the two buttons and the dishes' names still fit */
+@media (max-width: 350px) {
+  .wact { gap: 6px; left: 8px; right: 8px; }
+  .wact button { font-size: 13px; }
+  .wrecipe { padding: 0 11px; }
+  .wn { left: -3px; right: -3px; font-size: 12px; line-height: 13px; letter-spacing: -.02em; }
+  .proof .pot { width: 46px; height: 37px; }
+  .proof .name { font-size: 14px; }
+  .proof-bowls i { width: 24px; height: 17px; }
+  .sec { gap: 6px; padding: 4px 0 0; font-size: 13px; white-space: nowrap; }
+  .sec svg { width: 20px; height: 20px; }
+  .sec span { font-size: 12px; }
+  .item { gap: 8px; padding: 0 10px; }
+  .item .name, .amount { font-size: 14px; }
 }
-
 /* ==== Reduce Motion: every move becomes a cross-fade (the app's 0.3 s fade); nothing slides or blurs ==== */
 @media (prefers-reduced-motion: reduce) {
   .js [data-words] .w, .js [data-rise] { filter: none; transform: none; transition: opacity 300ms var(--fade); transition-delay: 0ms; }
-  .wsun, .wpanel, .wrow { transition: none; }
+  .fl, .steam path { animation: none; }
+  .steam path { opacity: .32; }
   .wcard { transition: opacity 150ms var(--fade); }
   .wcard.fading { opacity: 0; }
-  .wrow.is-cooked .tick { animation: none; }
+  .wland .sunset, .wn, .wd .ok, .pot { transition: none; }
+  .thing .re, .js .proof .full { transform: none; transition: opacity 300ms var(--fade); }
   .js [data-rise] .months .bar, .js [data-rise] .cats .track i { transform: none; transition: none; }
   .js .chip { transform: rotate(var(--r, 0deg)); transition: opacity 300ms var(--fade); }
-  .js .statement .h2 + .proof .tick svg, .js [data-rise] .months .line { transform: none; transition: opacity 300ms var(--fade); }
+  .js [data-rise] .months .line { transform: none; transition: opacity 300ms var(--fade); }
   .circle svg { transform: none; transition: opacity 300ms var(--fade); }
   .slip-wrap.reading .flash { animation: flash 300ms var(--fade); }
   .check li.got { animation: fade 300ms var(--fade) both; }
-  .again:hover, .cook:hover, .shoot:hover, a.store-plate:hover, .button:hover { transform: none; }
+  .wact button:hover, .ws-next:hover, .wd button:hover .pot, .shoot:hover, a.store-plate:hover, .button:hover { transform: none; }
   .skip { transition: none; }
 }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }

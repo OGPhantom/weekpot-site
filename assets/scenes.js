@@ -49,12 +49,13 @@
         front: function (u) { return u < .55 ? -.12 : (u - .55) * .4; },
         clouds: clouds(420, 0, [[.7, 1000, .45, 7, 30, .6], [.25, 950, .4, 6, 26, .4]]) })
     ],
-    // chapter one: later, the house in the middle distance with both windows lit
+    // chapter one: later, the house in the middle distance with both windows lit. The scenes stand on their foot, so H
+    // follows the chapter's height: a taller panel needs a taller scene, or the paper covers the house
     phones: [
-      scene({ W: 1280, H: 1000, deep: .35, top: 300, gap: 120, seed: 5, sun: [300, 40, .35], house: [820, .78], stars: 120,
+      scene({ W: 1280, H: 1151, deep: .35, top: 300, gap: 120, seed: 5, sun: [300, 40, .35], house: [820, .78], stars: 120,
         front: function (u) { return (u - .6) * (u - .6) * .9 - .05; },
         clouds: clouds(1280, 0, [[.3, 210, .2, 9, 40, .55], [.7, 150, .16, 8, 30, .4]]) }),
-      scene({ W: 420, H: 1100, deep: .35, top: 300, gap: 80, seed: 6, sun: [90, 28, .35], house: [170, .5], stars: 70, amp: [6, 7, 9, 12],
+      scene({ W: 420, H: 1429, deep: .35, top: 300, gap: 80, seed: 6, sun: [90, 28, .35], house: [170, .5], stars: 70, amp: [6, 7, 9, 12],
         clouds: clouds(420, 0, [[.4, 200, .5, 7, 30, .5]]) })
     ],
     // chapter two: the sun nearly gone; the shop on the far hill, where the receipts come from

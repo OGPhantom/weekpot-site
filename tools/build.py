@@ -4,6 +4,8 @@ index.html, privacy.html, support.html and ru/ with the same three. Texts are th
 
     python3 -I tools/build.py        # writes the pages and stamps ?v=<hash> on the CSS and JS
 
+The pot card and the shelf are the app's own drawings, exported by tools/drawings.mjs into tools/drawings.json.
+
 Edit the texts and markup here, never the generated HTML."""
 import hashlib, html, json, pathlib, re
 
@@ -11,6 +13,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = "https://ogphantom.github.io/weekpot-site/"
 STORE = "https://apps.apple.com/app/id6849837502"
 MAIL = "storschajnikita@gmail.com"
+ART = json.loads((ROOT / "tools/drawings.json").read_text())
 
 
 def stamp(rel):
@@ -29,6 +32,8 @@ def words(text, start=0):
     return "<br>".join(out)
 
 
+CLOSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>'
+MORE = '<svg class="more" viewBox="0 0 8 14" aria-hidden="true"><path d="M1.5 1.5L7 7l-5.500 5.500"/></svg>'
 TICK = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3.4 3.4L15.2 6.8"/></svg>'
 AGAIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.8 4.2v4.4h-4.4"/></svg>'
 CAMERA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2.3l1.4-2h5.6l1.4 2h2.3A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.8" r="3.4"/></svg>'
@@ -82,31 +87,57 @@ def slip():
             f'<rect x="{0.65 * w:.1f}" y="248" width="{0.22 * w:.1f}" height="7" rx="3.5" fill="#5B2A7A"/></svg>')
 
 
-def route(L):
-    """The cart card's walk through the shop: six stops on a dashed line over the hills, the sun low on the right."""
-    stops = [(34, 50), (96, 78), (160, 56), (222, 78), (284, 58), (334, 78)]
-    dash = "M" + " ".join(f"{x} {y}" for x, y in stops)
-    pts = "".join(f'<circle cx="{x}" cy="{y}" r="8.5" fill="{"#5B2A7A" if i == 0 else "none"}" stroke="#fff" stroke-width="3"/>' for i, (x, y) in enumerate(stops))
-    ring = f'<circle cx="34" cy="50" r="13" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3"/>'
-    labels = "".join(f'<text x="{x if i < 5 else 350}" y="{y - 18}" text-anchor="{"middle" if i < 5 else "end"}">{t}</text>'
-                     for i, ((x, y), t) in enumerate(zip(stops, L["route"])))
-    return ('<svg class="route" viewBox="0 0 360 132" aria-hidden="true">'
-            '<circle cx="292" cy="96" r="50" fill="rgba(255,226,196,.85)"/>'
-            '<path d="M0 92C60 76 110 80 170 94S292 108 360 84V132H0Z" fill="rgba(106,60,134,.55)"/>'
-            '<path d="M0 112C70 100 140 104 200 112S322 122 360 106V132H0Z" fill="#3B1D52"/>'
-            f'<path d="{dash}" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="1 6" stroke-linecap="round"/>{ring}{pts}'
-            f'<g font-family="Rubik" font-weight="600" font-size="13" fill="#2A1238">{labels}</g></svg>')
+def art():
+    """Every drawing the page uses more than once, defined once: a dish is its vessel, its food and its lid, a thing on
+    the shelf takes its ghost from the same shapes (--g and --h, .gh in site.css)."""
+    defs = {**ART["symbols"], "shelf": ART["shelf"]["back"], **{f"g-{n}": g["svg"] for n, g in ART["products"].items()}}
+    return ('<svg class="art" width="0" height="0" aria-hidden="true"><defs>'
+            '<linearGradient id="dusk" x1=".4" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#BFA6E0"/><stop offset=".5" stop-color="#E0A3C6"/><stop offset="1" stop-color="#F8BC98"/></linearGradient>'
+            + "".join(f'<g id="{k}">{v}</g>' for k, v in defs.items()) + "</defs></svg>\n")
+
+
+# the tall dishes' steam starts lower, so it ends under the card's subtitle instead of running through it
+STEAM_DROP = {"burgers": 26, "lentil_soup": 9}
+
+
+def pot(dish, steam=False, lid=True):
+    """A dish in what it is cooked in, seven of them at one scale; the lid waits above until it is cooked."""
+    d = ART["dishes"][dish]
+    wisps = f'<g transform="translate(0 {STEAM_DROP.get(dish, 0)})">{d["steam"]}</g>' if steam else ""
+    return (f'<svg class="pot" viewBox="{d["box"]}" aria-hidden="true">{wisps}<use href="#v-{d["vessel"]}"/>'
+            f'<use class="food" href="#f-{dish}"/>' + (f'<use class="lid" href="#l-{d["vessel"]}"/>' if lid else "") + "</svg>")
+
+
+def bowl(dish, full=True):
+    d = ART["dishes"][dish]
+    return (f'<svg class="bowl" viewBox="{d["bowlBox"]}" aria-hidden="true"><use href="#b-{d["bowl"]}"/>'
+            f'<use class="full" href="#p-{dish}"/></svg>')
+
+
+def shelf(L, left, bought=(), live=()):
+    """«Полка дома»: every product has its place at home, a silhouette until it is bought. `live` things can still
+    change, so they carry both drawings."""
+    out = []
+    for t in ART["shelf"]["things"]:
+        n = t["n"]
+        has = t["s"] == "home" or n in bought
+        gh = "" if has and n not in live else f'<use class="gh" href="#g-{n}"/>'
+        re_ = f'<use class="re" href="#g-{n}"/>' if has or n in live else ""
+        out.append(f'<g class="thing{" has" if has else ""}"{f" data-g={chr(34)}{n}{chr(34)}" if n in live else ""} transform="translate({t["x"]} {t["y"]}) scale({t["k"]})">{gh}{re_}</g>')
+    return (f'<div class="shelf"><svg viewBox="0 0 378 252" aria-hidden="true"><use href="#shelf"/>{"".join(out)}</svg>'
+            f'<div class="shelf-head"><b data-left>{L["left"].format(left, 24)}</b><span>{L["week_dates"]}</span></div>'
+            f'<span class="shelf-shop" aria-hidden="true">{L["in_shop"]}</span></div>')
 
 
 def month(L):
-    """The month card: a hill for each month's spending, this month's the darkest, the learned budget dotted."""
-    peaks = [(22, 88), (50, 60), (78, 52), (104, 92), (132, 98), (158, 70), (186, 84), (212, 62), (240, 80)]
+    """The month card: a hill for each month's spending, this month's the darkest, the budget dotted."""
+    peaks = [(22, 88), (50, 66), (78, 58), (104, 92), (132, 98), (158, 74), (186, 84), (212, 62), (240, 80)]
     hills = "".join(f'<path d="M{x - 34} 148C{x - 14} 148 {x - 12} {y} {x} {y}S{x + 14} 148 {x + 34} 148Z" fill="rgba(255,255,255,{.16 + .03 * (i % 3)})"/>'
                     for i, (x, y) in enumerate(peaks))
     labels = "".join(f'<text x="{x}" y="163" text-anchor="middle">{m}</text>' for (x, _), m in zip(peaks, L["months"]))
     return ('<svg class="month" viewBox="0 0 360 170" aria-hidden="true">'
             '<circle cx="300" cy="96" r="68" fill="rgba(255,236,214,.35)"/><circle cx="300" cy="96" r="46" fill="rgba(255,226,196,.95)"/>'
-            f'{hills}<path d="M236 150C262 150 272 92 300 92S342 140 362 150Z" fill="#5B2A7A"/>'
+            f'{hills}<path d="M236 150C262 150 272 96 300 96S342 142 362 150Z" fill="#5B2A7A"/>'
             '<path d="M0 72H262" stroke="#2A1238" stroke-width="2" stroke-dasharray="1 5" stroke-linecap="round"/>'
             f'<text x="262" y="62" text-anchor="end" font-family="Rubik" font-weight="600" font-size="13" fill="#2A1238">{L["budget_line"]}</text>'
             '<rect x="0" y="148" width="360" height="22" fill="#3B1D52"/>'
@@ -195,43 +226,68 @@ def foot(L, page):
 '''
 
 
-def week_rows(L):
-    out = []
-    for i, d in enumerate(L["dishes"]):
-        state = "is-cooked was-cooked" if i == 0 else ("is-open" if i == 1 else "is-later")
-        meta = d["cooked"] if i == 0 else (d["open"] if i == 1 else d["later"])
-        out.append(
-            f'<li class="wrow {state}" data-i="{i}"><div class="in">'
-            f'<span class="tick">{TICK}</span><span class="thumb {d["base"]}"></span>'
-            f'<span class="txt"><span class="line"><span class="name">{d["name"]}</span></span>'
-            f'<span class="line"><span class="meta" data-cooked="{d["cooked"]}" data-open="{d["open"]}" data-later="{d["later"]}">{meta}</span>'
-            f'<span class="price">{d["price"]}</span></span></span></div>'
-            f'<button class="cook" type="button" tabindex="{0 if i == 1 else -1}">{L["cooked_btn"]}</button></li>')
-    return "".join(out)
+def week_card(L):
+    """«Котелок на огне»: what is on the fire is what you cook, the bowls beside it are its portions, the other six
+    dishes wait below. site.js moves the dishes; this is the week with one dish cooked."""
+    week = L["dishes"]
+    cells = "".join(
+        f'<li class="wd{" is-cooked" if i == COOKED else ""}" data-slot="{i}"><button type="button" aria-label="{L["lbl_cooked" if i == COOKED else "lbl_recipe" if i == 0 else "lbl_fire"].format(d["name"])}">'
+        f'<span class="wp">{pot(d["id"], steam=True)}</span><span class="ok">{TICK}</span><span class="wn">{d["name"]}</span></button></li>'
+        for i, d in enumerate(week))
+    first = week[0]
+    return f'''<article class="mock wcard" aria-labelledby="week-title" data-week>
+      <svg class="wland" viewBox="0 0 378 654" preserveAspectRatio="none" aria-hidden="true">{ART["land"]}</svg>
+      <div class="wtitle"><h2 id="week-title" data-title>{first["name"]}.</h2><p data-sub>{first["side"]}, {first["min"]}</p></div>
+      <svg class="wlay" viewBox="0 0 378 420" aria-hidden="true">{ART["lay"]}</svg>
+      <div class="wbowls" data-n="{first["meals"]}" aria-hidden="true">{"".join(f"<i>{bowl(first['id'])}</i>" for _ in range(2 * first["meals"]))}</div>
+      <ol aria-label="{L["week_label"]}">{cells}</ol>
+      <div class="wact"><button class="wcook" type="button">{L["cooked_btn"]}</button><button class="wrecipe" type="button">{L["recipe"]}</button>
+        <button class="again" type="button" hidden>{L["again_label"]}</button></div>
+      <div class="wsheet" role="group" aria-labelledby="recipe-title" hidden>
+        <div class="ws-top"><b id="recipe-title"></b><button class="ws-x" type="button" aria-label="{L["close"]}">{CLOSE}</button></div>
+        <div class="ws-bars" aria-hidden="true"></div><div class="ws-steps" aria-hidden="true"></div>
+        <button class="ws-next" type="button">{L["next"]}</button></div>
+      <p class="sr" aria-live="polite" data-said></p>
+    </article>'''
 
 
-def item(it, pressed=False, button=True):
-    tag = "button" if button else "div"
-    extra = f' type="button" aria-pressed="{"true" if pressed else "false"}" data-k="{it["k"]}"' if button else ""
-    steps = f' data-steps="{html.escape(json.dumps(it["steps"], ensure_ascii=False))}"' if it.get("steps") else ""
-    psteps = f' data-steps="{html.escape(json.dumps(it["psteps"], ensure_ascii=False))}"' if it.get("psteps") else ""
-    return (f'<{tag} class="item"{extra}><span class="circle">{TICK}</span><span class="txt"><span class="name">{it["name"]}</span>'
-            f'<span class="meta"{steps}>{it["meta"]}</span></span><span class="price"{psteps}>{it["price"]}</span></{tag}>')
+COOKED = 1  # the dish of the week that is already done when the page opens
+
+
+def row(it, live=True):
+    """A line of the List tab: a circle, the name, how much. `live` = it can be ticked on the page."""
+    body = f'<span class="circle">{TICK}</span><span class="name">{it["name"]}</span><b class="amount">{it["amount"]}</b>{MORE}'
+    if not live:
+        return f'<div class="item" aria-hidden="true">{body}</div>'
+    return f'<button class="item" type="button" aria-pressed="{"true" if it.get("ticked") else "false"}" data-k="{it["k"]}">{body}</button>'
+
+
+def need(it):
+    """A product and the dishes it is for (the app's product sheet: How much, What for)."""
+    g = ART["products"][it["k"]]
+    w, h = g["size"]
+    k = min(40 / w, 34 / h)
+    steps = html.escape(json.dumps([html.unescape(t) for t in it["steps"]], ensure_ascii=False))
+    return (f'<li class="need"><svg viewBox="0 0 56 56" aria-hidden="true"><rect width="56" height="56" fill="url(#dusk)"/><path d="M0 40C14 34 32 36 56 42V56H0Z" fill="#5E3380"/>'
+            f'<g transform="translate(28 {round(43 + (h * k - 26) * .1, 1)}) scale({round(k, 3)})"><use href="#g-{it["k"]}"/></g></svg>'
+            f'<b>{it["name"]}</b><b class="amount">{it["amount"]}</b><span class="for meta"><span aria-hidden="true">{it["steps"][-1]}</span><span data-steps="{steps}">{it["steps"][-1]}</span></span></li>')
 
 
 def index(L):
-    cart, mon = L["cart"], L["month"]
+    mon = L["month"]
+    ticked = [it["k"] for it in L["items"] if it.get("ticked")]
     phone = lambda who, av, cls: (
-        f'<div class="phone" data-phone="{who}"><div class="phone-who"><i class="{cls}">{av}</i>{L["people"][who]}'
-        f'<span class="count" data-count>{L["count"].format(1, len(L["items"]))}</span></div>'
+        f'<div class="phone" data-phone="{who}"><div class="phone-who"><i class="{cls}">{av}</i>{L["people"][who]}</div>'
+        + shelf(L, 24 - len(ticked), ticked, [it["k"] for it in L["items"]]) +
+        f'<div class="sec">{mark("produce")}<b>{L["veg"]}</b><span data-sec-left>{L["sec_left"].format(8 - len(ticked))}</span></div>'
         f'<div class="list" role="group" aria-label="{L["phone_label"].format(L["people"][who])}">'
-        + "".join(item(it, it.get("ticked", False)) for it in L["items"]) + '</div></div>')
+        + "".join(row(it) for it in L["items"]) + row(L["item_cut"], live=False) + '</div></div>')
     chips = "".join(f'<span class="chip{" ticked" if c[4] else ""}" style="--i:{i};--r:{c[3]}deg;{c[1]};{c[2]}"><span class="circle">{TICK}</span>{c[0]}</span>'
                     for i, c in enumerate(L["chips"]))
     cats = "".join(f'<li>{mark(k)}<b>{n}</b><span class="sum">{s}</span><span class="track"><i style="--w:{w}%"></i></span></li>' for k, n, s, w in L["cats"])
     months = "".join(f'<span class="mo{" now" if j == 3 else ""}"><span class="bar" style="--h:{h}px"></span><span>{m}</span></span>' for j, (m, h) in enumerate(L["budget_months"]))
     faq = "".join(f'<details><summary>{q}<i aria-hidden="true"></i></summary><p>{a}</p></details>' for q, a in L["faq"])
-    return head(L, "index") + f'''<main id="main">
+    return head(L, "index") + art() + f'''<main id="main">
 
 <!-- ===== Hero: dusk over the house; the week floats in the sky and the evening follows the cooking ===== -->
 <section class="hero" data-dark aria-labelledby="hero-h">
@@ -242,18 +298,8 @@ def index(L):
     {plate(L, "hero")}
   </div>
   <div class="stage">
-    <div class="float float-cart" aria-hidden="true"><div class="mock dusk mini">
-      <div class="mini-head"><span>{cart["title"]}</span><span>{cart["sum"]}</span></div>
-      <div class="mini-sub"><span>{cart["of"]}</span><span>{cart["rest"]}</span></div>{route(L)}</div></div>
-    <div class="float float-week"><article class="mock dusk wcard" aria-labelledby="week-title" data-week data-n="1">
-      <div class="wsky" aria-hidden="true"></div>
-      <div class="wcard-head"><h2 class="wcard-title" id="week-title" data-title data-lasts="{L["lasts"]}" data-done="{L["all_cooked"]}">{L["lasts"]}</h2><span class="wcard-sum">{L["week_sum"]}</span>
-        <button class="again" type="button" aria-label="{L["again_label"]}" tabindex="-1">{AGAIN}</button></div>
-      <div class="wrows"><div class="wsky"><span class="wsun"></span><span class="wpanel" data-panel="above"></span><span class="wpanel" data-panel="below"></span></div>
-        <ol aria-label="{L["week_label"]}">{week_rows(L)}</ol></div>
-      {HILLS}
-      <p class="sr" aria-live="polite" data-said></p>
-    </article></div>
+    <div class="float float-cart" aria-hidden="true"><div class="mock mini-shelf">{shelf(L, 19, ["potato", "onion", "carrot", "cucumber", "cherry"])}</div></div>
+    <div class="float float-week">{week_card(L)}</div>
     <div class="float float-month" aria-hidden="true"><div class="mock dusk mini">
       <div class="m-name">{mon["name"]}</div><div class="m-sum">{mon["sum"]}</div>
       <div class="m-left">{mon["left"]}</div><div class="m-when">{mon["when"]}</div>{month(L)}</div></div>
@@ -263,7 +309,8 @@ def index(L):
 <!-- ===== Statement: why seven dishes and not a grid ===== -->
 <section class="statement wrap">
   <p class="h2" data-words>{words(L["statement"])}</p>
-  <div class="proof mock" aria-hidden="true"><span class="tick">{TICK}</span><span class="txt"><span class="name">{L["dishes"][2]["name"]}</span><span class="meta">{L["dishes"][2]["cooked"]}</span></span></div>
+  <div class="proof mock" aria-hidden="true">{pot(L["proof"]["id"], lid=False)}<span class="txt"><span class="name">{L["proof"]["name"]}</span><span class="meta">{L["proof"]["meals"]}</span></span>
+    <span class="proof-bowls">{"".join(f'<i style="--i:{i}">{bowl(L["proof"]["id"])}</i>' for i in range(3))}</span></div>
 </section>
 
 <!-- ===== Chapter: one week, two phones ===== -->
@@ -280,7 +327,7 @@ def index(L):
   </div>
   <div class="cols">
     <div class="col" data-rise><h3 class="h3">{L["ch1_c1_h"]}</h3>
-      <div class="card mock from"><div class="list">{"".join(item(it, button=False) for it in L["from_items"])}</div></div></div>
+      <div class="card mock from"><ul>{"".join(need(it) for it in L["from_items"])}</ul></div></div>
     <div class="col" data-rise><h3 class="h3">{L["ch1_c2_h"]}</h3>
       <div class="card mock">{"".join(f'<div class="who-row"><i class="{c}">{n[0]}</i><b>{n}</b><span class="meta">{r}</span></div>' for n, r, c in L["who"])}<div class="who-row invite"><i>+</i><b>{L["invite"]}</b></div></div></div>
   </div>
@@ -354,7 +401,7 @@ def doc(L, page):
 
 # the groceries round the closing promise: name, x, y, tilt, ticked once on view
 CHIPS_EN = [("Potatoes", "left:8%", "top:20%", -4, True), ("Mince", "left:20%", "top:38%", 3, False), ("Rice", "left:6%", "top:56%", -2, True),
-            ("Hake fillet", "left:18%", "top:74%", 4, False), ("Lentils", "right:8%", "top:18%", 3, True), ("Buckwheat", "right:19%", "top:36%", -3, False),
+            ("Garlic", "left:18%", "top:74%", 4, False), ("Lentils", "right:8%", "top:18%", 3, True), ("Cucumbers", "right:19%", "top:36%", -3, False),
             ("Onions", "right:6%", "top:55%", 2, True), ("Eggs", "right:18%", "top:73%", -4, False), ("Carrots", "left:31%", "top:12%", 2, False),
             ("Cheese", "right:31%", "top:84%", -2, True)]
 
@@ -370,36 +417,63 @@ EN = dict(
     credit="Apple, the Apple logo, App Store, iPhone and iCloud are trademarks of Apple Inc., registered in the U.S. and other countries.",
     h1="Your food week,<br>sorted.",
     lead="Seven home-cooked dishes, one grocery list on both your phones, and the food money read from your own receipts.",
-    lasts="Lasts 9 days", all_cooked="All cooked.", week_sum="€43.17", cooked_btn="Cooked", again_label="Start the week again",
-    week_label="Seven dishes in cooking order",
-    said_cooked="{} cooked. Next: {}.", said_done="{} cooked. All cooked.",
+    all_cooked="All cooked", food_until="Food until 30 December", cooked_btn="Mark as cooked", recipe="Recipe", next="Next", close="Close",
+    again_label="Start the week again", week_label="Seven dishes in cooking order",
+    said_cooked="{} cooked. Next: {}.", said_done="{} cooked. All cooked.", said_step="Step {} of {}. {}",
+    lbl_fire="{}: put it on the fire", lbl_recipe="{}: recipe", lbl_cooked="{}: cooked, recipe",
+    # the week of the app's own sample: seven of its recipes with their steps (MealPlan/Resources/recipes.json)
     dishes=[
-        dict(name="Chicken in soy sauce", base="meat", price="€12.31", cooked="cooked · 1 more day", open="with rice · 45 min · 3 meals", later="45 min · 3 meals"),
-        dict(name="Potato bake", base="meat", price="€6.05", cooked="cooked · today", open="with mince · 60 min · 2 meals", later="60 min · 2 meals"),
-        dict(name="Goulash", base="meat", price="€6.40", cooked="cooked · 1 more day", open="with rice · 70 min · 3 meals", later="70 min · 3 meals"),
-        dict(name="Hake with buckwheat", base="fish", price="€8.30", cooked="cooked · 1 more day", open="in sour cream · 35 min · 3 meals", later="35 min · 3 meals"),
-        dict(name="Lentil soup", base="veg", price="€3.19", cooked="cooked · 1 more day", open="with tomatoes · 35 min · 3 meals", later="35 min · 3 meals"),
-        dict(name="Pasta bake", base="grain", price="€4.09", cooked="cooked · today", open="with cheese · 40 min · 2 meals", later="40 min · 2 meals"),
-        dict(name="Lentil stew", base="veg", price="€2.83", cooked="cooked · today", open="with carrots · 30 min · 2 meals", later="30 min · 2 meals"),
+        dict(id="bolognese", name="Bolognese", side="with spaghetti", min="40 min", meals=3,
+             steps=["Finely chop the onion, carrot and garlic, fry for 5 minutes.",
+                    "Add the mince, fry until browned.",
+                    "Pour in the passata, salt, simmer for 20 minutes.",
+                    "Cook the spaghetti and mix with the sauce."]),
+        dict(id="chicken_lentils", name="Chicken with lentils", side="and carrots", min="30 min", meals=3,
+             steps=["Rinse the lentils.",
+                    "Dice the fillet, fry with the onion and carrot for 7 minutes.",
+                    "Add the lentils and 800 ml of water, salt.",
+                    "Simmer covered for 15 minutes, add the garlic at the end."]),
+        dict(id="burgers", name="Homemade burgers", side="with air fryer fries", min="40 min", meals=3,
+             steps=["Cut the potatoes into sticks, drizzle with oil, air fryer at 200 °C for 20 minutes.",
+                    "Shape 4 patties from the mince, salt.",
+                    "Patties in the air fryer at 200 °C for 10 minutes, a slice of Emmental on each at the end.",
+                    "Build the burgers with cucumber, pickles and ketchup."]),
+        dict(id="chicken_soy_rice", name="Chicken in soy sauce", side="with rice and peas", min="30 min", meals=3,
+             steps=["Boil the rice for 15 minutes.",
+                    "Cut the fillet into strips, fry for 7 minutes.",
+                    "Add grated carrot and the peas, fry for 3 minutes.",
+                    "Pour in soy sauce with garlic, mix with the rice."]),
+        dict(id="pork_soy_rice", name="Pork in soy sauce", side="with rice and corn", min="35 min", meals=3,
+             steps=["Boil the rice for 15 minutes.",
+                    "Cut the pork into strips, fry for 8 minutes.",
+                    "Add grated carrot and the corn, fry for 3 minutes.",
+                    "Pour in soy sauce with garlic, simmer for 3 minutes, serve with the rice."]),
+        dict(id="lentil_soup", name="Lentil soup", side="with tomatoes", min="35 min", meals=3,
+             steps=["Fry the onion and carrot for 5 minutes.",
+                    "Add the lentils, potatoes and tomatoes, pour in 2 L of water.",
+                    "Boil for 20 minutes, salt."]),
+        dict(id="pasta_casserole", name="Pasta bake", side="with egg and cheese", min="40 min", meals=2,
+             steps=["Cook the pasta for 8 minutes.",
+                    "Whisk the eggs with milk and salt.",
+                    "Put the pasta in a dish, pour the eggs over, cherry tomatoes and grated mozzarella on top.",
+                    "Oven at 190 °C, 25 minutes."]),
     ],
-    cart=dict(title="Cart", sum="€70.84", of="1 of 29 in the cart", rest="€15 for the rest"),
-    route=["Veg", "Bread", "Meat", "Dairy", "Pantry", "Drinks"],
-    month=dict(name="December", sum="€318", left="€92 left", when="lasts to the end of the month"),
-    months=["Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov"], month_now_short="Dec", budget_line="budget €410",
+    left="{} of {} left", week_dates="21–27 December", in_shop="In the shop", veg="Fruit and veg", sec_left="{} left",
+    month=dict(name="December", sum="€287", left="€134 left", when="lasts to the end of the month"),
+    months=["Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov"], month_now_short="Dec", budget_line="budget €421",
     statement="No grid of fixed meals.<br>One pot often lasts two&nbsp;days.",
     ch1_h="One week,<br>two phones.",
     ch1_line="A tick in the shop shows on both phones.",
-    people=dict(a="Anna", b="Max"), count="{} of {}", phone_label="{}'s list",
-    items=[dict(k=0, name="Potatoes", meta="2 kg · potato bake", price="€1.98"), dict(k=1, name="Onions", meta="1 kg · goulash", price="€0.86"),
-           dict(k=2, name="Cherry tomatoes", meta="250 g · pasta bake", price="€1.18", ticked=True), dict(k=3, name="Carrots", meta="900 g · lentil soup", price="€1.16"),
-           dict(k=4, name="Garlic", meta="1 pack · lentil stew", price="€0.99")],
-    ch1_c1_h="One shared list.", ch1_c1_p="Built from the week's dishes and shared by both of you.",
-    from_items=[dict(name="Onions", meta="1 kg · potato bake, goulash, lentil stew", price="€0.86",
-                     steps=["300 g · potato bake", "700 g · potato bake, goulash", "1 kg · potato bake, goulash, lentil stew"],
-                     psteps=["€0.26", "€0.60", "€0.86"]),
-                dict(name="Rice", meta="1 kg · chicken in soy sauce, goulash", price="€1.49",
-                     steps=["500 g · chicken in soy sauce", "1 kg · chicken in soy sauce, goulash"], psteps=["€0.75", "€1.49"])],
-    ch1_c2_h="Only who you invite.", ch1_c2_p="The week lives in your own iCloud and is shared only with the person you invite.",
+    proof=dict(id="lentil_soup", name="Lentil soup", meals="3 meals each"),
+    people=dict(a="Anna", b="Max"), phone_label="{}'s list",
+    items=[dict(k="potato", name="Potatoes", amount="1 kg"), dict(k="onion", name="Onions", amount="500 g"),
+           dict(k="carrot", name="Carrots", amount="500 g", ticked=True), dict(k="cucumber", name="Cucumbers", amount="1 pc")],
+    item_cut=dict(name="Cherry tomatoes", amount="250 g"),
+    ch1_c1_h="One shared list.",
+    from_items=[dict(k="onion", name="Onions", amount="500 g",
+                     steps=["Bolognese", "Bolognese, chicken with lentils", "Bolognese, chicken with lentils, lentil soup"]),
+                dict(k="chicken", name="Chicken breast", amount="1.1 kg", steps=["Chicken with lentils", "Chicken with lentils, chicken in soy sauce"])],
+    ch1_c2_h="Only who you invite.",
     who=[("Anna", "owner", "av-a"), ("Max", "in the family", "av-b")], invite="Invite",
     ch2_h="The month's<br>food money.",
     ch2_line="Weekpot reads a receipt photo on your iPhone.",
@@ -407,10 +481,10 @@ EN = dict(
     receipt=[("Chicken fillet", "2 × 650 g", "€12.28", 12.28), ("Milk", "2 × 1 L", "€2.74", 2.74), ("Hake fillet", "1 kg", "€6.13", 6.13),
              ("Bananas", "1 kg", "€1.45", 1.45), ("Turkey mince", "400 g", "€2.89", 2.89)],
     total_fmt="€{}", decimal=".",
-    ch2_c1_h="A budget that learns.", ch2_c1_p="The month's budget is learned from your receipts, so it follows what your home really spends.",
-    budget_h="Budget", budget_v="€410 a month", budget_mark="€410", budget_px=94,
-    budget_months=[("Sep", 92), ("Oct", 102), ("Nov", 88), ("Dec", 70)],
-    ch2_c2_h="Where it went.", ch2_c2_p="Spending by category, so the biggest share is clear at a glance.",
+    ch2_c1_h="A budget you set.",
+    budget_h="Weekly budget", budget_v="€95", budget_mark="€421 a month", budget_px=94,
+    budget_months=[("Sep", 79), ("Oct", 106), ("Nov", 84), ("Dec", 64)],
+    ch2_c2_h="Where it went.",
     cats=[("meat", "Meat and fish", "€96.40", 100), ("sweets", "Sweets and snacks", "€58.10", 60), ("produce", "Fruit and veg", "€54.30", 56),
           ("dairy", "Dairy and eggs", "€49.80", 52), ("ready", "Ready meals and frozen", "€28.20", 29)],
     private="No account, no ads,<br>no tracking, no&nbsp;AI&nbsp;service.",
@@ -466,36 +540,62 @@ RU = dict(
     credit="Apple, логотип Apple, App Store, iPhone и iCloud являются товарными знаками Apple Inc., зарегистрированными в США и других странах.",
     h1="Неделя еды<br>уже собрана.",
     lead="Семь домашних блюд, один список покупок на двух телефонах и деньги на еду по твоим же чекам.",
-    lasts="Хватит на 9 дней", all_cooked="Всё приготовлено.", week_sum="43,17 €", cooked_btn="Приготовлено", again_label="Начать неделю заново",
-    week_label="Семь блюд в порядке готовки",
-    said_cooked="{}: готово. Дальше: {}.", said_done="{}: готово. Всё приготовлено.",
+    all_cooked="Всё приготовлено", food_until="Еды до 30 декабря", cooked_btn="Отметить приготовленным", recipe="Рецепт", next="Дальше", close="Закрыть",
+    again_label="Начать неделю заново", week_label="Семь блюд в порядке готовки",
+    said_cooked="{}: готово. Дальше: {}.", said_done="{}: готово. Всё приготовлено.", said_step="Шаг {} из {}. {}",
+    lbl_fire="{}: поставить на огонь", lbl_recipe="{}: рецепт", lbl_cooked="{}: приготовлено, рецепт",
     dishes=[
-        dict(name="Курица в соевом соусе", base="meat", price="12,31 €", cooked="готово · ещё 1 день", open="с рисом · 45 мин · 3 приёма", later="45 мин · 3 приёма"),
-        dict(name="Картофельная запеканка", base="meat", price="6,05 €", cooked="готово · на сегодня", open="с фаршем · 60 мин · 2 приёма", later="60 мин · 2 приёма"),
-        dict(name="Гуляш", base="meat", price="6,40 €", cooked="готово · ещё 1 день", open="с рисом · 70 мин · 3 приёма", later="70 мин · 3 приёма"),
-        dict(name="Хек с гречкой", base="fish", price="8,30 €", cooked="готово · ещё 1 день", open="в сметане · 35 мин · 3 приёма", later="35 мин · 3 приёма"),
-        dict(name="Чечевичный суп", base="veg", price="3,19 €", cooked="готово · ещё 1 день", open="с томатами · 35 мин · 3 приёма", later="35 мин · 3 приёма"),
-        dict(name="Макароны с сыром", base="grain", price="4,09 €", cooked="готово · на сегодня", open="запечённые · 40 мин · 2 приёма", later="40 мин · 2 приёма"),
-        dict(name="Рагу из чечевицы", base="veg", price="2,83 €", cooked="готово · на сегодня", open="с морковью · 30 мин · 2 приёма", later="30 мин · 2 приёма"),
+        dict(id="bolognese", name="Болоньезе", side="со спагетти", min="40 мин", meals=3,
+             steps=["Лук, морковь и чеснок мелко нарезать и обжарить 5 минут.",
+                    "Добавить фарш, жарить до румяности.",
+                    "Влить пассату, посолить, тушить 20 минут.",
+                    "Спагетти отварить и смешать с соусом."]),
+        dict(id="chicken_lentils", name="Курица с чечевицей", side="и морковью", min="30 мин", meals=3,
+             steps=["Чечевицу промыть.",
+                    "Филе нарезать кубиками, обжарить с луком и морковью 7 минут.",
+                    "Всыпать чечевицу, залить 0,8 л воды, посолить.",
+                    "Тушить под крышкой 15 минут, в конце добавить чеснок."]),
+        dict(id="burgers", name="Бургеры дома", side="с картошкой из аэрогриля", min="40 мин", meals=3,
+             steps=["Картофель нарезать брусками, сбрызнуть маслом, аэрогриль 200 °C 20 минут.",
+                    "Из фарша сформовать 4 котлеты, посолить.",
+                    "Котлеты в аэрогриль 200 °C на 10 минут, в конце положить ломтик эмменталя.",
+                    "Собрать бургеры с огурцом, огурчиками и кетчупом."]),
+        dict(id="chicken_soy_rice", name="Курица в соевом соусе", side="с рисом и горошком", min="30 мин", meals=3,
+             steps=["Рис отварить 15 минут.",
+                    "Филе нарезать полосками, обжарить 7 минут.",
+                    "Добавить тёртую морковь и горошек, жарить 3 минуты.",
+                    "Влить соевый соус с чесноком, перемешать с рисом."]),
+        dict(id="pork_soy_rice", name="Свинина в соевом соусе", side="с рисом и кукурузой", min="35 мин", meals=3,
+             steps=["Рис отварить 15 минут.",
+                    "Свинину нарезать полосками, обжарить 8 минут.",
+                    "Добавить тёртую морковь и кукурузу, жарить 3 минуты.",
+                    "Влить соевый соус с чесноком, тушить 3 минуты, подать с рисом."]),
+        dict(id="lentil_soup", name="Чечевичный суп", side="с томатами", min="35 мин", meals=3,
+             steps=["Лук и морковь обжарить 5 минут.",
+                    "Добавить чечевицу, картофель и томаты, залить 2 л воды.",
+                    "Варить 20 минут, посолить."]),
+        dict(id="pasta_casserole", name="Запеканка из макарон", side="с яйцом и сыром", min="40 мин", meals=2,
+             steps=["Макароны отварить 8 минут.",
+                    "Яйца взбить с молоком и солью.",
+                    "Макароны выложить в форму, залить яйцами, сверху черри и тёртую моцареллу.",
+                    "Духовка 190 °C, 25 минут."]),
     ],
-    cart=dict(title="Корзина", sum="70,84 €", of="1 из 29 в корзине", rest="15 € на остальное"),
-    route=["Овощи", "Хлеб", "Мясо", "Молочное", "Бакалея", "Напитки"],
-    month=dict(name="Декабрь", sum="318 €", left="Осталось 92 €", when="хватит до конца месяца"),
-    months=["мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя"], month_now_short="дек", budget_line="бюджет 410 €",
+    left="Осталось {} из {}", week_dates="21–27 декабря", in_shop="В магазине", veg="Овощи и фрукты", sec_left="осталось {}",
+    month=dict(name="Декабрь", sum="287 €", left="Осталось 134 €", when="хватит до конца месяца"),
+    months=["мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя"], month_now_short="дек", budget_line="бюджет 421 €",
     statement="Без сетки «завтрак, обед, ужин».<br>Кастрюли часто хватает на два&nbsp;дня.",
     ch1_h="Одна неделя<br>на два телефона.",
     ch1_line="Отметка в магазине видна на обоих телефонах.",
-    people=dict(a="Аня", b="Макс"), count="{} из {}", phone_label="Список: {}",
-    items=[dict(k=0, name="Картофель", meta="2 кг · запеканка", price="1,98 €"), dict(k=1, name="Лук", meta="1 кг · гуляш", price="0,86 €"),
-           dict(k=2, name="Помидоры черри", meta="250 г · макароны", price="1,18 €", ticked=True), dict(k=3, name="Морковь", meta="900 г · суп", price="1,16 €"),
-           dict(k=4, name="Чеснок", meta="1 уп. · рагу", price="0,99 €")],
-    ch1_c1_h="Один список.", ch1_c1_p="Собран из блюд недели и общий на двоих.",
-    from_items=[dict(name="Лук", meta="1 кг · запеканка, гуляш, рагу", price="0,86 €",
-                     steps=["300 г · запеканка", "700 г · запеканка, гуляш", "1 кг · запеканка, гуляш, рагу"],
-                     psteps=["0,26 €", "0,60 €", "0,86 €"]),
-                dict(name="Рис", meta="1 кг · курица в соевом соусе, гуляш", price="1,49 €",
-                     steps=["500 г · курица в соевом соусе", "1 кг · курица в соевом соусе, гуляш"], psteps=["0,75 €", "1,49 €"])],
-    ch1_c2_h="Только для своих.", ch1_c2_p="Неделя живёт в твоём собственном iCloud, и её видит только тот, кого ты пригласишь.",
+    proof=dict(id="lentil_soup", name="Чечевичный суп", meals="3 раза на каждого"),
+    people=dict(a="Аня", b="Макс"), phone_label="Список: {}",
+    items=[dict(k="potato", name="Картофель", amount="1 кг"), dict(k="onion", name="Лук", amount="500 г"),
+           dict(k="carrot", name="Морковь", amount="500 г", ticked=True), dict(k="cucumber", name="Огурцы", amount="1 шт.")],
+    item_cut=dict(name="Черри", amount="250 г"),
+    ch1_c1_h="Один список.",
+    from_items=[dict(k="onion", name="Лук", amount="500 г",
+                     steps=["Болоньезе", "Болоньезе, курица с чечевицей", "Болоньезе, курица с чечевицей, чечевичный суп"]),
+                dict(k="chicken", name="Куриное филе", amount="1,1 кг", steps=["Курица с чечевицей", "Курица с чечевицей, курица в соевом соусе"])],
+    ch1_c2_h="Только для своих.",
     who=[("Аня", "владелец", "av-a"), ("Макс", "в семье", "av-b")], invite="Пригласить",
     ch2_h="Деньги на еду<br>за месяц.",
     ch2_line="Weekpot читает фото чека прямо на iPhone.",
@@ -503,15 +603,15 @@ RU = dict(
     receipt=[("Куриное филе", "2 × 650 г", "12,28 €", 12.28), ("Молоко", "2 × 1 л", "2,74 €", 2.74), ("Филе хека", "1 кг", "6,13 €", 6.13),
              ("Бананы", "1 кг", "1,45 €", 1.45), ("Фарш индейки", "400 г", "2,89 €", 2.89)],
     total_fmt="{} €", decimal=",",
-    ch2_c1_h="Бюджет по чекам.", ch2_c1_p="Бюджет на месяц складывается из твоих же чеков, поэтому он про то, сколько дома тратят на самом деле.",
-    budget_h="Бюджет", budget_v="410 € в месяц", budget_mark="410 €", budget_px=94,
-    budget_months=[("сен", 92), ("окт", 102), ("ноя", 88), ("дек", 70)],
-    ch2_c2_h="Куда ушло.", ch2_c2_p="Траты по категориям: сразу видно, на что уходит больше всего.",
+    ch2_c1_h="Бюджет ставишь ты.",
+    budget_h="Бюджет на неделю", budget_v="95 €", budget_mark="421 € в месяц", budget_px=94,
+    budget_months=[("сен", 79), ("окт", 106), ("ноя", 84), ("дек", 64)],
+    ch2_c2_h="Куда ушло.",
     cats=[("meat", "Мясо и рыба", "96,40 €", 100), ("sweets", "Сладкое и снеки", "58,10 €", 60), ("produce", "Овощи и фрукты", "54,30 €", 56),
           ("dairy", "Молочное и яйца", "49,80 €", 52), ("ready", "Готовое и заморозка", "28,20 €", 29)],
     private="Без аккаунта и рекламы,<br>без слежки и ИИ-сервисов.",
     close_h="Готовь дома.", close_p="Покупай по одному списку и знай, куда уходят деньги на еду.",
-    chips=[(n,) + c[1:] for n, c in zip(["Картофель", "Фарш", "Рис", "Филе хека", "Чечевица", "Гречка", "Лук", "Яйца", "Морковь", "Сыр"], CHIPS_EN)],
+    chips=[(n,) + c[1:] for n, c in zip(["Картофель", "Фарш", "Рис", "Чеснок", "Чечевица", "Огурцы", "Лук", "Яйца", "Морковь", "Сыр"], CHIPS_EN)],
     faq_h="Полезно знать.",
     faq=[("Нужен ли аккаунт?", "Нет. Регистрироваться негде: Weekpot хранит неделю в твоём собственном iCloud."),
          ("Завтрак, обед или ужин?", "Любое блюдо годится в любое время. Сетки приёмов пищи нет: одной кастрюли часто хватает на два дня."),
@@ -551,7 +651,7 @@ RU["support_body"] = f'''<div class="mailbox"><b>{MAIL}</b><a class="button" hre
 <p>В Weekpot нет аккаунта, и он ничего не собирает: неделя остаётся на iPhone и в твоём собственном iCloud. Подробнее в <a href="privacy.html">политике конфиденциальности</a>.</p>'''
 
 
-RAW = {"said_cooked", "said_done", "total_fmt", "decimal", "count", "lang", "locale", "dir", "root", "home", "other_root", "other_lang", "steps", "psteps"}
+RAW = {"total_fmt", "decimal", "lang", "locale", "dir", "root", "home", "other_root", "other_lang", "id", "k"}
 
 
 def glue(v):
@@ -586,7 +686,15 @@ EN = curl(EN)
 
 
 def data_script(L):
-    d = dict(said_cooked=L["said_cooked"], said_done=L["said_done"], total_fmt=L["total_fmt"], decimal=L["decimal"], count=L["count"])
+    """What site.js needs, as JSON: the texts it writes and the week's dishes. Entities become characters, and a number
+    with its unit in a cooking step stands out, as in the app."""
+    def plain(v):
+        return html.unescape(v) if isinstance(v, str) else [plain(x) for x in v]
+    strong = lambda t: re.sub(r"(\d+(?:[–.,]\d+)?) (минут[аыу]?|minutes?|°C|л|L|ml)(?![а-яёa-z])", "<b>\\1\u00a0\\2</b>", plain(t))
+    d = {k: plain(L[k]) for k in ("said_cooked", "said_done", "said_step", "all_cooked", "food_until", "cooked_btn", "next", "close", "lbl_fire", "lbl_recipe", "lbl_cooked", "left", "sec_left", "total_fmt", "decimal")}
+    d["cooked"] = [COOKED]
+    d["week"] = [dict(id=x["id"], name=plain(x["name"]), sub=plain(f'{x["side"]}, {x["min"]}'), meals=x["meals"], bowl=ART["dishes"][x["id"]]["bowl"],
+                      box=ART["dishes"][x["id"]]["bowlBox"], steps=[strong(t) for t in x["steps"]]) for x in L["dishes"]]
     return f'<script type="application/json" id="weekpot-data">{json.dumps(d, ensure_ascii=False)}</script>\n'
 
 
