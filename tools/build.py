@@ -150,10 +150,11 @@ def money(L, v):
 
 
 def plate(L, where):
-    return (f'<div class="store"><a class="store-plate plate-out" href="{STORE}"><img src="{L["root"]}img/download-badge.svg" alt="{L["badge_alt"]}" width="117" height="40">'
-            f'<span class="plate-text"><small>{L["out_small"]}</small>{L["out_big"]}</span></a>'
-            f'<div class="store-plate plate-soon"><img class="plate-icon" src="{L["root"]}img/icon-96.png" alt="" width="40" height="40">'
-            f'<span class="plate-text"><small>{L["soon_small"]}</small>{L["soon_big"]}</span></div></div>')
+    # before approval a line and not a link; <html data-store="out"> shows Apple's untouched badge in the same place.
+    # In the hero ("tab") it is a paper tab behind the week's card, in the closing the app's icon and the words
+    icon = "" if where == "tab" else f'<img src="{L["root"]}img/apple-touch-icon.png" alt="" width="64" height="64" loading="lazy">'
+    return (f'<div class="store {where}"><p class="plate-soon">{icon}{L["soon"]}</p>'
+            f'<a class="plate-out" href="{STORE}"><img src="{L["root"]}img/download-badge.svg" alt="{L["badge_alt"]}" width="117" height="40">{L["out"]}</a></div>')
 
 
 def head(L, page):
@@ -165,7 +166,7 @@ def head(L, page):
     og = f'{SITE}img/og-{L["lang"]}.png'
     pick = ""
     if page == "index" and L["lang"] == "en":
-        # the first visit picks Russian for a Russian-language browser; a choice made on the switch is kept
+        # the first visit picks Russian for a Russian-language browser; a choice made with the language link is kept
         pick = ("<script>(function(){try{if(!localStorage.getItem('weekpot-lang')&&/^ru\\b/i.test((navigator.languages&&navigator.languages[0])||navigator.language||''))"
                 "location.replace('ru/');}catch(e){}})();</script>\n")
     return f'''<!DOCTYPE html>
@@ -199,10 +200,9 @@ def head(L, page):
 <body>
 <a class="skip" href="#main">{L["skip"]}</a>
 <header class="nav">
-  <a class="pill brand" href="{L["home"]}"><img src="{L["root"]}img/icon-96.png" alt="" width="36" height="36"><span>Weekpot</span></a>
-  <nav class="pill links" aria-label="{L["nav_label"]}">
-    <a href="{L["home"]}privacy.html">{L["privacy"]}</a><a href="{L["home"]}support.html">{L["support"]}</a>
-    <span class="lang" role="group" aria-label="{L["lang_label"]}"><a href="{L["root"]}{file}" lang="en" hreflang="en"{' aria-current="page"' if L["lang"] == "en" else ""}>EN</a><a href="{L["root"]}ru/{file}" lang="ru" hreflang="ru"{' aria-current="page"' if L["lang"] == "ru" else ""}>RU</a></span>
+  <a class="brand" href="./">Weekpot</a>
+  <nav aria-label="{L["nav_label"]}">
+    <a class="page" href="{L["home"]}privacy.html">{L["privacy"]}</a><a class="page" href="{L["home"]}support.html">{L["support"]}</a><a class="other" href="{L["other_root"]}{file}" lang="{L["other_lang"]}" hreflang="{L["other_lang"]}">{L["other_name"]}</a>
   </nav>
 </header>
 '''
@@ -210,10 +210,10 @@ def head(L, page):
 
 def foot(L, page):
     file = "" if page == "index" else f"{page}.html"
-    return f'''<footer class="foot" data-dark>
+    return f'''<footer class="foot">
   <canvas class="land" data-land="night" data-eve="2" aria-hidden="true"></canvas>
   <div class="wrap foot-top">
-    <a class="brand-big" href="{L["home"]}"><img src="{L["root"]}img/icon-96.png" alt="" width="48" height="48">Weekpot</a>
+    <a class="brand-big" href="./"><img src="{L["root"]}img/icon-96.png" alt="" width="48" height="48">Weekpot</a>
     <nav aria-label="{L["pages_label"]}"><a href="{L["home"]}privacy.html">{L["privacy"]}</a><a href="{L["home"]}support.html">{L["support"]}</a><a href="{L["other_root"]}{file}" lang="{L["other_lang"]}" hreflang="{L["other_lang"]}">{L["other_name"]}</a></nav>
   </div>
   <div class="wrap foot-legal"><span>© 2026 Nikita Storchai</span><p>{L["credit"]}</p></div>
@@ -290,16 +290,15 @@ def index(L):
     return head(L, "index") + art() + f'''<main id="main">
 
 <!-- ===== Hero: dusk over the house; the week floats in the sky and the evening follows the cooking ===== -->
-<section class="hero" data-dark aria-labelledby="hero-h">
+<section class="hero" aria-labelledby="hero-h">
   <canvas class="land" data-land="hero" data-eve=".62" aria-hidden="true"></canvas>
   <div class="wrap hero-copy">
     <h1 id="hero-h" class="display" data-words>{words(L["h1"])}</h1>
     <p class="lead">{L["lead"]}</p>
-    {plate(L, "hero")}
   </div>
   <div class="stage">
     <div class="float float-cart" aria-hidden="true"><div class="mock mini-shelf">{shelf(L, 19, ["potato", "onion", "carrot", "cucumber", "cherry"])}</div></div>
-    <div class="float float-week">{week_card(L)}</div>
+    <div class="float float-week">{plate(L, "tab")}{week_card(L)}</div>
     <div class="float float-month" aria-hidden="true"><div class="mock dusk mini">
       <div class="m-name">{mon["name"]}</div><div class="m-sum">{mon["sum"]}</div>
       <div class="m-left">{mon["left"]}</div><div class="m-when">{mon["when"]}</div>{month(L)}</div></div>
@@ -315,7 +314,7 @@ def index(L):
 
 <!-- ===== Chapter: one week, two phones ===== -->
 <section class="chapter" aria-labelledby="phones-h">
-  <div class="pic" data-dark>
+  <div class="pic">
     <canvas class="land" data-land="phones" data-eve="1" aria-hidden="true"></canvas>
     <div class="pic-head"><h2 class="h2" id="phones-h">{L["ch1_h"]}</h2></div>
     <div class="paper" data-rise data-sync>
@@ -337,7 +336,7 @@ def index(L):
 
 <!-- ===== Chapter: the month's food money ===== -->
 <section class="chapter" aria-labelledby="money-h">
-  <div class="pic" data-dark>
+  <div class="pic">
     <canvas class="land" data-land="money" data-eve="1.35" aria-hidden="true"></canvas>
     <div class="pic-head"><h2 class="h2" id="money-h">{L["ch2_h"]}</h2></div>
     <div class="paper" data-rise data-receipt>
@@ -388,7 +387,7 @@ def index(L):
 def doc(L, page):
     body = L[f"{page}_body"]
     return head(L, page) + f'''<main id="main">
-<section class="doc-top" data-dark>
+<section class="doc-top">
   <canvas class="land" data-land="doc" data-eve="1.15" aria-hidden="true"></canvas>
   <div class="wrap"><h1 class="display">{L[f"{page}_h"]}</h1></div>
 </section>
@@ -411,9 +410,9 @@ EN = dict(
     desc_index="Seven home-cooked dishes for the week, one grocery list on both your phones, and the month's food money read from your own receipts, right on your iPhone.",
     desc_privacy="Weekpot collects no data. Your household's week stays on your iPhone and in iCloud, open only to you and the people you invite.",
     desc_support="Help with Weekpot: write to the developer.",
-    og_alt="Weekpot: your food week, sorted.", skip="Skip to content", nav_label="Main", pages_label="Pages", lang_label="Language",
+    og_alt="Weekpot: your food week, sorted.", skip="Skip to content", nav_label="Main", pages_label="Pages",
     privacy="Privacy", support="Support",
-    badge_alt="Download on the App Store", out_small="Out", out_big="now", soon_small="For iPhone", soon_big="Coming to the App Store",
+    badge_alt="Download on the App Store", out="Out now", soon="Coming to the App Store",
     credit="Apple, the Apple logo, App Store, iPhone and iCloud are trademarks of Apple Inc., registered in the U.S. and other countries.",
     h1="Your food week,<br>sorted.",
     lead="Seven home-cooked dishes, one grocery list on both your phones, and the food money read from your own receipts.",
@@ -535,9 +534,9 @@ RU = dict(
     desc_index="Семь домашних блюд на неделю, один список покупок на двух телефонах и деньги на еду за месяц по твоим же чекам, прямо на iPhone.",
     desc_privacy="Weekpot не собирает данные. Неделя твоей семьи остаётся на iPhone и в iCloud, её видишь только ты и те, кого ты пригласишь.",
     desc_support="Помощь с Weekpot: напиши разработчику.",
-    og_alt="Weekpot: неделя еды уже собрана.", skip="К содержимому", nav_label="Главное", pages_label="Страницы", lang_label="Язык",
+    og_alt="Weekpot: неделя еды уже собрана.", skip="К содержимому", nav_label="Главное", pages_label="Страницы",
     privacy="Конфиденциальность", support="Поддержка",
-    badge_alt="Download on the App Store", out_small="Уже", out_big="в App Store", soon_small="Для iPhone", soon_big="Скоро в App Store",
+    badge_alt="Download on the App Store", out="Уже вышел", soon="Скоро в App Store",
     credit="Apple, логотип Apple, App Store, iPhone и iCloud являются товарными знаками Apple Inc., зарегистрированными в США и других странах.",
     h1="Неделя еды<br>уже собрана.",
     lead="Семь домашних блюд, один список покупок на двух телефонах и деньги на еду по твоим же чекам.",

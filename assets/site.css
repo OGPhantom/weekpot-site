@@ -55,7 +55,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: 96px; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: 24px; }
 body { margin: 0; background: var(--page); color: var(--ink); font: 400 16px/1.5 var(--text); -webkit-font-smoothing: antialiased; overflow-x: clip; }
 img, svg, canvas { display: block; }
 a { color: inherit; }
@@ -63,7 +63,7 @@ button { font: inherit; color: inherit; }
 h1, h2, h3, p, ol, ul, figure { margin: 0; }
 ol, ul { padding: 0; list-style: none; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
-.hero :focus-visible, .nav:not(.on-page) :focus-visible, .foot :focus-visible { outline: 3px solid var(--cream); }
+.hero :focus-visible, .nav :focus-visible, .foot :focus-visible { outline: 2px solid var(--cream); }
 .hero .wcard :focus-visible { outline: 2px solid var(--accent); }
 .wrap { width: min(var(--wrap), 100% - 2 * var(--gutter)); margin-inline: auto; }
 .skip { position: absolute; left: 16px; top: -60px; z-index: 100; padding: 12px 18px; border-radius: 12px; background: var(--panel); color: var(--ink); font: 500 14px/1.4 var(--display); text-decoration: none; box-shadow: var(--lift); transition: top 200ms var(--hover); }
@@ -77,48 +77,37 @@ ol, ul { padding: 0; list-style: none; }
 .lead { font: 500 18px/1.5 var(--display); }
 .body { font-size: 16px; line-height: 1.5; color: var(--ink-2); }
 
-/* ---- nav: two floating groups, glass over the sky, paper over the page */
-.nav { position: fixed; z-index: 50; top: 16px; left: 50%; transform: translateX(-50%); width: min(var(--wrap), 100% - 2 * var(--gutter)); display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
-.nav > * { pointer-events: auto; }
-.pill { display: flex; align-items: center; gap: 4px; height: 52px; padding: 4px; border-radius: 9999px; background: rgba(30, 20, 52, .38); color: var(--cream); box-shadow: inset 0 0 0 1px rgba(255, 244, 232, .14); -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3); transition: background-color 200ms var(--hover), color 200ms var(--hover), box-shadow 200ms var(--hover); }
-.nav.on-page .pill { background: rgba(255, 255, 255, .86); color: var(--ink); box-shadow: var(--lift); }
-.brand { gap: 10px; padding: 4px 18px 4px 6px; text-decoration: none; font: 600 18px/1 var(--display); letter-spacing: -.01em; }
-.brand img { width: 36px; height: 36px; border-radius: 9px; }
-.links a { display: inline-flex; align-items: center; height: 44px; padding: 0 16px; border-radius: 9999px; text-decoration: none; font: 500 14px/1 var(--display); transition: background-color 150ms var(--hover); }
-.links a:hover { background: rgba(255, 244, 232, .12); }
-.nav.on-page .links a:hover { background: var(--page); }
-.lang { display: flex; margin-left: 4px; padding: 0; border-radius: 9999px; box-shadow: inset 0 0 0 1px rgba(255, 244, 232, .2); }
-.nav.on-page .lang { box-shadow: inset 0 0 0 1px var(--hair); }
-.links .lang a { height: 44px; min-width: 44px; justify-content: center; padding: 0 12px; font-size: 14px; letter-spacing: .02em; }
-.lang a[aria-current] { background: var(--cream); color: var(--ink); }
-.nav.on-page .lang a[aria-current] { background: var(--ink); color: var(--panel); }
-.lang a[aria-current]:hover { background: var(--cream); }
-.nav.on-page .lang a[aria-current]:hover { background: var(--ink); }
+/* ---- the header: type on the sky, no boxes; it stays with the top of the page and scrolls away with it. The language
+   link names the other language in that language. */
+.nav { position: absolute; z-index: 50; top: 24px; left: 50%; transform: translateX(-50%); width: min(var(--wrap), 100% - 2 * var(--gutter)); display: flex; justify-content: space-between; align-items: baseline; color: var(--cream); }
+.nav nav { display: flex; align-items: baseline; }
+.nav a { position: relative; display: inline-flex; align-items: center; height: 44px; margin: 0 -8px; padding: 0 8px; border-radius: 10px; text-decoration: none; font: 500 16px/1 var(--display); }
+.nav .brand { font: 600 24px/1 var(--display); letter-spacing: -.02em; }
+.nav .page + .page { margin-left: 16px; }
+.nav .other { margin-left: 32px; }
+.nav a::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: 9px; height: 2px; border-radius: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform 200ms var(--hover); }
+.nav a:hover::after { transform: none; }
+.nav a:active { opacity: .75; }
 
-/* ---- App Store plate (references/landing.md): Apple's badge untouched on a plate; before approval the plate is
-   not a link and carries the app's icon. <html data-store="out"> swaps in the badge. */
+/* ---- the App Store call (references/landing.md): before approval a line of type, never a link; after it, by
+   <html data-store="out">, Apple's untouched badge in the same place. In the hero it is a paper tab standing out from
+   behind the week's card: 64 px show, the card shades its foot. */
+.store > * { display: inline-flex; align-items: center; justify-content: center; gap: 16px; text-decoration: none; font: 600 18px/1.25 var(--display); }
 [data-store="soon"] .plate-out, [data-store="out"] .plate-soon { display: none; }
-.store { display: flex; justify-content: center; }
-.store-plate { display: inline-flex; align-items: center; gap: 14px; padding: 10px 22px 10px 10px; border-radius: 20px; text-decoration: none; text-align: left; }
-.store-plate img { width: auto; height: 40px; }
-.store-plate .plate-icon { width: 40px; height: 40px; border-radius: 9px; }
-a.store-plate { background: var(--panel); color: var(--ink); box-shadow: var(--lift); transition: transform 200ms var(--hover), box-shadow 200ms var(--hover); }
-a.store-plate:hover { transform: translateY(-2px); }
-.plate-soon { background: var(--panel); box-shadow: var(--lift); }
-.plate-text { display: flex; flex-direction: column; gap: 3px; font: 600 16px/1.15 var(--display); white-space: nowrap; }
-.plate-text small { font: 400 13px/1.2 var(--text); color: var(--ink-2); }
-.hero .plate-soon { color: var(--cream); background: rgba(30, 20, 52, .3); box-shadow: inset 0 0 0 1px rgba(255, 244, 232, .2); }
-.hero .plate-text small { color: var(--cream-2); }
+.plate-out img { width: auto; height: 40px; }
+.tab { position: absolute; z-index: -1; left: 0; right: 0; top: -64px; display: flex; justify-content: center; color: var(--ink); animation: tab-up 800ms var(--sunset) 360ms backwards; }
+.tab > * { height: 104px; padding: 0 32px 40px; border-radius: 20px 20px 0 0; background: linear-gradient(transparent 52px, rgba(59, 29, 82, .22) 64px) #FFE4C9; }
+.tab > .plate-out { padding: 0 24px 40px 14px; }
+.hero .tab .plate-out:focus-visible { outline: 2px solid var(--accent); outline-offset: -6px; }
+@keyframes tab-up { from { transform: translateY(72px); } }
 
 /* ==== Hero: dusk over the house; the week floats in the sky ==== */
 .hero { position: relative; overflow: hidden; color: var(--cream); background: #1E1638; padding: 148px 0 0; }
 .land { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: manipulation; }
 .hero-copy { position: relative; text-align: center; pointer-events: none; }
-.hero-copy .store, .hero-copy a { pointer-events: auto; }
 .hero h1 { max-width: 14ch; margin: 0 auto; }
 .hero .lead { max-width: 34em; margin: 20px auto 0; color: var(--cream-2); text-wrap: balance; }
-.hero .store { margin-top: 32px; }
-.stage { position: relative; width: min(1200px, 100% - 2 * var(--gutter)); margin: 64px auto 0; height: 728px; pointer-events: none; }
+.stage { position: relative; width: min(1200px, 100% - 2 * var(--gutter)); margin: 104px auto 0; height: 728px; pointer-events: none; }
 .stage > * { pointer-events: auto; }
 .float { position: absolute; top: 0; }
 .float-week { left: 50%; transform: translateX(-50%); z-index: 2; }
@@ -398,7 +387,10 @@ div.item { cursor: default; }
 .closing { position: relative; display: grid; align-items: center; min-height: clamp(560px, 52vw, 680px); padding: 64px 0; text-align: center; overflow: hidden; }
 .closing .display { position: relative; z-index: 1; }
 .closing .lead { position: relative; z-index: 1; max-width: 30em; margin: 20px auto 0; color: var(--ink); text-wrap: balance; }
-.closing .store { position: relative; z-index: 1; margin-top: 32px; }
+.closing .store { position: relative; z-index: 1; min-height: 66px; margin-top: 40px; }
+.closing .plate-soon { font-size: 20px; text-align: left; }
+.closing .plate-soon img { border-radius: 15px; }
+.closing .plate-out { padding: 13px 22px 13px 13px; border-radius: 20px; background: #FFE4C9; }
 .chips { position: absolute; inset: 110px 0 40px; pointer-events: none; }
 .chip { position: absolute; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px 0 8px; border-radius: 9999px; background: var(--panel); box-shadow: var(--lift); font: 500 14px/1 var(--display); white-space: nowrap; transform: rotate(var(--r, 0deg)); }
 .chip .circle { width: 22px; height: 22px; }
@@ -481,7 +473,7 @@ div.item { cursor: default; }
   .chip { position: static; }
 }
 @media (max-width: 680px) {
-  .links > a { display: none; }
+  .nav .page { display: none; }
   /* the phones stack with the link between them, two items and the start of a third each, so a tick on the first one
      and the shelf of the second are on the screen together */
   .phones { flex-direction: column; align-items: center; gap: 4px; }
@@ -492,11 +484,12 @@ div.item { cursor: default; }
   .link-arc { position: relative; left: auto; top: auto; width: 56px; height: 28px; margin: 12px auto; transform: rotate(90deg); }
 }
 @media (max-width: 560px) {
+  .nav { top: 16px; }
   .hero { padding-top: 112px; }
   .display { font-size: 40px; line-height: 1.12; }
   .h2 { font-size: 32px; }
   .hero .lead { font-size: 17px; }
-  .stage { margin-top: 48px; height: calc(654 * (100vw - 40px) / 378 + 60px); }
+  .stage { margin-top: 96px; height: calc(654 * (100vw - 40px) / 378 + 60px); }
   .pic { padding: 40px 8px 8px; }
   .pic-head { min-height: 260px; padding: 0 16px; }
   .paper { padding: 28px 16px 32px; }
@@ -519,11 +512,14 @@ div.item { cursor: default; }
   .foot-legal { flex-direction: column; align-items: flex-start; }
   .foot-legal p { text-align: left; }
   .doc-top { height: 260px; }
+  .tab > .plate-soon { padding-inline: 24px; }
+  .closing .store { margin-top: 32px; }
   .doc-top .wrap { align-items: flex-start; padding-top: 92px; padding-bottom: 0; }
   .doc-top .display { font-size: 30px; }
 }
 /* a 320 px screen (Display Zoom on a small iPhone): the two buttons and the dishes' names still fit */
 @media (max-width: 350px) {
+  .doc-top .display { font-size: 26px; }
   .wact { gap: 6px; left: 8px; right: 8px; }
   .wact button { font-size: 13px; }
   .wrecipe { padding: 0 11px; }
@@ -552,7 +548,9 @@ div.item { cursor: default; }
   .circle svg { transform: none; transition: opacity 300ms var(--fade); }
   .slip-wrap.reading .flash { animation: flash 300ms var(--fade); }
   .check li.got { animation: fade 300ms var(--fade) both; }
-  .wact button:hover, .ws-next:hover, .wd button:hover .pot, .shoot:hover, a.store-plate:hover, .button:hover { transform: none; }
+  .wact button:hover, .ws-next:hover, .wd button:hover .pot, .shoot:hover, .button:hover { transform: none; }
+  .nav a::after { transition: none; }
+  .tab { animation: fade 300ms var(--fade); }
   .skip { transition: none; }
 }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }

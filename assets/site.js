@@ -11,19 +11,10 @@
   function $$(s, el) { return [].slice.call((el || document).querySelectorAll(s)); }
   function later(ms, fn) { return setTimeout(fn, ms); }
 
-  // ---- the language switch remembers a choice, so the first-visit guess never overrides it
-  $$('.lang a, a[hreflang]').forEach(function (a) {
+  // ---- the language link remembers a choice, so the first-visit guess never overrides it
+  $$('a[hreflang]').forEach(function (a) {
     a.addEventListener('click', function () { try { localStorage.setItem('weekpot-lang', a.getAttribute('hreflang')); } catch (e) {} });
   });
-
-  // ---- nav: glass over a picture, paper over the page
-  var nav = $('.nav'), darks = $$('[data-dark]');
-  function tone() {
-    // a picture with a paper panel on it is dark only above the paper
-    var y = 42, over = darks.some(function (el) { var r = el.getBoundingClientRect(), p = el.querySelector(':scope > .paper'), b = p ? p.getBoundingClientRect().top : r.bottom; return r.top <= y && b >= y; });
-    nav.classList.toggle('on-page', !over);
-  }
-  addEventListener('scroll', tone, { passive: true }); addEventListener('resize', tone); tone();
 
   // ---- the drawn scenes (land.js); a tap anywhere on the hills sends a ring of light over them
   var lands = {};
