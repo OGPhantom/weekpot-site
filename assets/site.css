@@ -272,12 +272,11 @@ ol, ul { padding: 0; list-style: none; }
 .cols > * { min-width: 0; }
 .col .h3 { margin-bottom: 20px; }
 @media (min-width: 861px) {
-  .months { --k: 1.9; }
+  .months { --k: 2.4; }
   .cols { grid-template-rows: auto 1fr; }
   .col { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 20px; align-content: start; }
   .col .h3 { margin-bottom: 0; align-self: end; }
   .cols:not(.even) .col .card { align-self: start; }
-  .months { --k: 1.7; }
 }
 .card { border-radius: 16px; background: var(--panel); box-shadow: var(--lift); padding: 24px; }
 .card .meta { font-size: 15px; line-height: 20px; }
@@ -470,6 +469,13 @@ div.item { cursor: default; }
   .float-cart { right: calc(50% + 120px); top: 150px; transform: rotate(-4deg) scale(.86); transform-origin: right top; }
   .float-month { left: calc(50% + 120px); top: 190px; transform: rotate(3.5deg) scale(.86); transform-origin: left top; }
 }
+@media (max-width: 1279px) { .closing .lead { max-width: 20em; } }
+@media (max-width: 1120px) {
+  /* the groceries leave the sides and sit in a loose row above the promise */
+  .closing { min-height: 0; padding: 40px 0 72px; }
+  .chips { position: relative; inset: auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 12px; max-width: 560px; margin: 0 auto 40px; padding: 0 12px; }
+  .chip { position: static; }
+}
 @media (max-width: 860px) {
   .display { font-size: 48px; }
   .h2 { font-size: 36px; }
@@ -484,10 +490,6 @@ div.item { cursor: default; }
   .faq { grid-template-columns: 1fr; gap: 24px; }
   .phones { --gap: 52px; }
   .phone { --p: 276px; }
-  /* the groceries leave the sides and sit in a loose row above the promise */
-  .closing { min-height: 0; padding: 40px 0 72px; }
-  .chips { position: relative; inset: auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 12px; max-width: 560px; margin: 0 auto 40px; padding: 0 12px; }
-  .chip { position: static; }
 }
 @media (max-width: 680px) {
   .nav .page { display: none; }

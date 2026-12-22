@@ -400,8 +400,8 @@ def doc(L, page):
 
 
 # the groceries round the closing promise: name, x, y, tilt, ticked once on view
-CHIPS_EN = [("Potatoes", "left:7%", "top:22%", -4, True, "potato"), ("Mince", "left:17%", "top:43%", 3, False, "mince"), ("Rice", "left:5%", "top:62%", -2, True, "rice"),
-            ("Garlic", "left:20%", "top:82%", 4, False, "garlic"), ("Lentils", "right:7%", "top:20%", 3, True, "lentils"), ("Cucumbers", "right:15%", "top:42%", -3, False, "cucumber"),
+CHIPS_EN = [("Potatoes", "left:7%", "top:22%", -4, True, "potato"), ("Mince", "left:13%", "top:43%", 3, False, "mince"), ("Rice", "left:5%", "top:62%", -2, True, "rice"),
+            ("Garlic", "left:20%", "top:82%", 4, False, "garlic"), ("Lentils", "right:7%", "top:20%", 3, True, "lentils"), ("Cucumbers", "right:11%", "top:42%", -3, False, "cucumber"),
             ("Onions", "right:5%", "top:62%", 2, True, "onion"), ("Eggs", "right:19%", "top:82%", -4, False, "eggs"), ("Carrots", "left:23%", "top:3%", 2, False, "carrot"),
             ("Cheese", "right:24%", "top:1%", -2, True, "emmental")]
 
