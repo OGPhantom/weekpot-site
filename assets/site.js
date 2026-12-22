@@ -53,7 +53,7 @@
       var a = n * ROW, b = Math.max(0, N - n - 1) * ROW, top = n * ROW + WIN;
       above.style.height = a + 'px'; above.setAttribute('data-h', a ? 1 : 0);
       below.style.setProperty('--y', (n >= N ? N * ROW : top) + 'px'); below.style.height = (n >= N ? 0 : b) + 'px'; below.setAttribute('data-h', n >= N ? 0 : 1);
-      sun.style.setProperty('--sun-y', (n >= N ? N * ROW + WIN + 52 : top) + 'px');
+      sun.style.setProperty('--sun-y', (n >= N ? N * ROW + WIN + 66 : top) + 'px');
     }
     function paint() {
       rows.forEach(function (r, i) {
@@ -77,7 +77,7 @@
           card.classList.add('fading');
           later(150, function () { n++; rows.forEach(function (x) { x.classList.add('was-cooked'); }); paint(); place(); card.classList.remove('fading'); done(); });
         } else {
-          // old text out in 0.12 s, the rows and the sun move on the sunset spring, new text in after 0.16 s
+          // old text out in 0.12 s, the rows and the sun move on the sunset spring, new text in 0.16 s after the press
           r.classList.add('moving'); if (nextRow) nextRow.classList.add('moving');
           if (!nextRow) card.classList.add('swap-title');
           wrap.classList.add('swapping');
@@ -86,7 +86,7 @@
           later(130, function () { paint(); wrap.classList.remove('swapping'); card.classList.remove('swap-title'); later(400, function () { r.classList.remove('moving'); if (nextRow) nextRow.classList.remove('moving'); }); done(); });
         }
         function done() {
-          sky(1400);
+          sky(reduce.matches ? 300 : 1400);
           said.textContent = (next ? data.said_cooked : data.said_done || '').replace('{}', name).replace('{}', next);
           later(reduce.matches ? 200 : 820, function () { busy = false; });
           if (focused) (nextRow ? $('.cook', nextRow) : again).focus({ preventScroll: true });
@@ -96,12 +96,16 @@
     again.addEventListener('click', function () {
       if (busy) return;
       busy = true;
-      card.classList.add('fading-all');
-      card.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: 'ease-in', fill: 'forwards' }).onfinish = function () {
+      // the card fades out on the app's text-out curve, comes back at the start of the week on text-in; the
+      // animations are cancelled when they end, so they never pin the card's opacity (Reduce Motion's fade needs it)
+      var out = card.animate([{ opacity: 1 }, { opacity: 0 }], { duration: reduce.matches ? 150 : 200, easing: 'cubic-bezier(.42,0,1,1)', fill: 'forwards' });
+      out.onfinish = function () {
         n = 1; rows.forEach(function (x, i) { x.classList.toggle('was-cooked', i === 0); });
         wrap.classList.add('no-anim'); paint(); place(); void wrap.offsetHeight; wrap.classList.remove('no-anim');
-        card.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease-out', fill: 'forwards' });
-        sky(1600); busy = false;
+        var back = card.animate([{ opacity: 0 }, { opacity: 1 }], { duration: reduce.matches ? 150 : 300, easing: 'cubic-bezier(0,0,.58,1)' });
+        out.cancel();
+        back.onfinish = function () { back.cancel(); };
+        sky(reduce.matches ? 300 : 1400); busy = false;
         $('.cook', rows[1]).focus({ preventScroll: true });
       };
     });
@@ -111,7 +115,13 @@
   var sync = $('[data-sync]');
   if (sync) (function () {
     var phones = $$('.phone', sync), arc = $('.link-arc', sync), path = arc && $('path', arc), dot = arc && $('circle', arc);
-    function count(p) { var all = $$('.item', p), on = all.filter(function (b) { return b.getAttribute('aria-pressed') === 'true'; }).length; $('[data-count]', p).textContent = data.count.replace('{}', on).replace('{}', all.length); }
+    function count(p) {
+      var all = $$('.item', p).filter(function (b) { return b.getClientRects().length; }), on = all.filter(function (b) { return b.getAttribute('aria-pressed') === 'true'; }).length;
+      $('[data-count]', p).textContent = data.count.replace('{}', on).replace('{}', all.length);
+    }
+    var narrow = window.matchMedia('(max-width: 680px)');
+    function recount() { phones.forEach(count); }
+    if (narrow.addEventListener) narrow.addEventListener('change', recount); recount();
     function set(p, k, on) { var b = $('.item[data-k="' + k + '"]', p); b.setAttribute('aria-pressed', on ? 'true' : 'false'); count(p); }
     function travel(fromLeft, done) {
       if (reduce.matches || !arc || getComputedStyle(arc).display === 'none') return later(reduce.matches ? 300 : 650, done);
@@ -136,34 +146,50 @@
     sync.onseen = function () { later(1300, function () { var b = $('.item[data-k="0"]', phones[0]); if (b.getAttribute('aria-pressed') !== 'true') { set(phones[0], 0, true); travel(true, function () { set(phones[1], 0, true); }); } }); };
   })();
 
-  // ==== The receipt: the photo is taken, the line of light reads it, the check fills row by row
+  // ==== The receipt: the shutter flashes, a line of light reads down the slip, and each printed line it passes lights
+  //      up and lands as a row of the check; the total runs up row by row. Plays once on view, then on the button.
   var rec = $('[data-receipt]');
   if (rec) (function () {
-    var btn = $('.shoot', rec), label = $('span', btn), wrap = $('.slip-wrap', rec), rows = $$('.check li', rec), head = $('[data-total]', rec), foot = $('[data-total-foot]', rec);
-    var first = label.textContent, again = btn.getAttribute('data-label-again'), zero = head.getAttribute('data-zero');
-    function money(v) { var s = v.toFixed(2).replace('.', data.decimal); return data.total_fmt.replace('{}', s); }
-    btn.addEventListener('click', function () {
-      btn.disabled = true;
+    var btn = $('.shoot', rec), label = $('span', btn), wrap = $('.slip-wrap', rec), slipEl = $('.slip', wrap), scan = $('.scan', wrap);
+    var rows = $$('.check li', rec), lines = $$('.slip .ln', rec), foot = $('[data-total-foot]', rec), said = $('[data-read]', rec);
+    var again = btn.getAttribute('data-label-again'), busy = false, shown = 0, tween = 0, D = 1600;
+    var sums = rows.map(function (r) { return parseFloat(r.getAttribute('data-sum')); });
+    var total = sums.reduce(function (a, b) { return a + b; }, 0);
+    function money(v) { return data.total_fmt.replace('{}', v.toFixed(2).replace('.', data.decimal)); }
+    function scanEase(k) { return .5 - .5 * Math.cos(Math.PI * k); }   // --scan: an even reading pace with soft ends
+    function count(to) {                                                // the total runs up to the new sum in 300 ms
+      var from = shown, t0 = performance.now(); cancelAnimationFrame(tween);
+      if (reduce.matches) { shown = to; foot.textContent = money(to); return; }
+      (function f(now) { var k = Math.min(1, (now - t0) / 300), e = 1 - Math.pow(1 - k, 3); shown = from + (to - from) * e; foot.textContent = money(shown); if (k < 1) tween = requestAnimationFrame(f); })(t0);
+    }
+    var sum = 0, next = 0;
+    function land() { lines[next].classList.add('lit'); rows[next].classList.remove('ghost'); rows[next].classList.add('got'); sum += sums[next]; next++; count(sum); }
+    function read(spoken) {
+      if (busy) return;
+      busy = true; btn.setAttribute('aria-disabled', 'true'); said.textContent = '';
       rows.forEach(function (r) { r.classList.remove('got'); r.classList.add('ghost'); });
-      head.textContent = zero; foot.textContent = zero;
-      wrap.style.setProperty('--slip-h', $('.slip', wrap).offsetHeight + 'px');
+      lines.forEach(function (l) { l.classList.remove('lit'); });
+      cancelAnimationFrame(tween); sum = 0; next = 0; shown = 0; foot.textContent = money(0);
       wrap.classList.remove('reading'); void wrap.offsetWidth; wrap.classList.add('reading');
-      var sum = 0, step = reduce.matches ? 0 : 170, start = reduce.matches ? 300 : 360;
-      rows.forEach(function (r, i) {
-        later(start + i * step, function () {
-          r.classList.remove('ghost'); r.classList.add('got');
-          sum += parseFloat(r.getAttribute('data-sum')); head.textContent = money(sum); foot.textContent = money(sum);
-          if (i === rows.length - 1) later(400, function () { btn.disabled = false; label.textContent = again; wrap.classList.remove('reading'); });
-        });
-      });
-    });
-    label.setAttribute('data-first', first);
+      function finish() {
+        busy = false; btn.removeAttribute('aria-disabled'); label.textContent = again; wrap.classList.remove('reading');
+        if (spoken) said.textContent = said.getAttribute('data-said').replace('{}', money(total));
+      }
+      if (reduce.matches) { later(300, function () { while (next < rows.length) land(); later(300, finish); }); return; }
+      var H = slipEl.offsetHeight, ys = lines.map(function (l) { return +l.getAttribute('data-y') / 300 * H; }), t0 = performance.now() + 250;
+      (function step(now) {
+        var k = Math.max(0, Math.min(1, (now - t0) / D)), y = scanEase(k) * H;
+        scan.style.transform = 'translateY(' + y + 'px)';
+        scan.style.opacity = now < t0 ? 0 : k < .9 ? 1 : (1 - k) / .1;
+        while (next < rows.length && y >= ys[next]) land();
+        if (k < 1) requestAnimationFrame(step); else { while (next < rows.length) land(); later(300, finish); }
+      })(performance.now());
+    }
+    btn.addEventListener('click', function () { read(true); });
+    // with scripts on, the check starts unread and reads itself once, as the panel comes in
+    rows.forEach(function (r) { r.classList.add('ghost'); }); foot.textContent = money(0);
+    rec.onseen = function () { later(500, function () { read(false); }); };
   })();
-
-  // ==== The pot answers a tap as in the app: it rocks, a little, it is heavy, and steams more
-  $$('[data-pot]').forEach(function (b) {
-    b.addEventListener('click', function () { b.classList.remove('rock'); void b.offsetWidth; b.classList.add('rock'); later(1500, function () { b.classList.remove('rock'); }); });
-  });
 
   // ==== Closing: the groceries round the promise tick off one by one, once
   var closing = $('.closing');
