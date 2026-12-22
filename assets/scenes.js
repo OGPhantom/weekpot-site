@@ -69,7 +69,16 @@
     night: [
       scene({ W: 1440, H: 520, top: 330, gap: 70, seed: 9, sun: [1200, 30, -1.4], house: [1010, .62], stars: 220,
         front: function (u) { return (u - .75) * (u - .75) * .9 - .02; } }),
+      // a tablet's footer: the house nearer the middle, so it is not cut at the right edge (768 px)
+      scene({ W: 900, H: 520, top: 330, gap: 70, seed: 12, sun: [800, 28, -1.4], house: [600, .56], stars: 160, amp: [5, 6, 8, 10] }),
       scene({ W: 420, H: 620, top: 470, gap: 50, seed: 10, sun: [360, 22, -1.4], house: [170, .44], stars: 90, amp: [5, 6, 8, 10] })
+    ],
+    // the privacy and support pages' header: the same night in a short strip; the middle scene keeps the house in
+    // view on a phone (the wide one put it off the right edge at 375 px)
+    doc: [
+      scene({ W: 1440, H: 520, top: 330, gap: 70, seed: 9, sun: [1200, 30, -1.4], house: [1010, .62], stars: 220,
+        front: function (u) { return (u - .75) * (u - .75) * .9 - .02; } }),
+      scene({ W: 760, H: 480, top: 330, gap: 60, seed: 11, sun: [680, 26, -1.4], house: [400, .5], stars: 140, amp: [5, 6, 8, 10] })
     ]
   };
 })();
