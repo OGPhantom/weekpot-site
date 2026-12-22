@@ -83,7 +83,7 @@
     doc: [
       scene({ W: 1440, H: 520, top: 330, gap: 70, seed: 9, sun: [1200, 30, -1.4], house: [1010, .62], stars: 220,
         front: function (u) { return (u - .75) * (u - .75) * .9 - .02; } }),
-      scene({ W: 760, H: 480, top: 360, gap: 60, seed: 11, sun: [120, 26, -1.4], house: [590, .5], stars: 140, amp: [5, 6, 8, 10] })
+      scene({ W: 760, H: 480, top: 360, gap: 60, seed: 11, sun: [120, 26, -1.4], house: [480, .5], stars: 140, amp: [5, 6, 8, 10] })
     ]
   };
 })();

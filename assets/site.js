@@ -278,7 +278,7 @@
           metas.forEach(function (m, i) {
             if (k >= plans[i].length) return;
             m.classList.add('out');
-            later(130, function () { m.textContent = plans[i][k]; m.classList.remove('out'); });
+            later(130, function () { m.textContent = plans[i][k]; m.classList.remove('out'); if (k === most - 1) cardEl.classList.add('done'); });
           });
         });
       })(k);

@@ -275,6 +275,13 @@ def need(it):
             f'<b>{it["name"]}</b><b class="amount">{it["amount"]}</b><span class="for meta"><span aria-hidden="true">{it["steps"][-1]}</span><span data-steps="{steps}">{it["steps"][-1]}</span></span></li>')
 
 
+def who(name, states, av):
+    """A person in the shared week; the invited one is waited for, then joins (the app's Settings, Sharing)."""
+    steps = f' data-steps="{html.escape(json.dumps([html.unescape(t) for t in states], ensure_ascii=False))}"' if len(states) > 1 else ""
+    return (f'<div class="who-row{" joins" if steps else ""}"><i class="{av}">{name[0]}</i><b>{name}</b>'
+            f'<span class="meta"{steps}>{states[-1]}</span></div>')
+
+
 def index(L):
     mon = L["month"]
     ticked = [it["k"] for it in L["items"] if it.get("ticked")]
@@ -330,7 +337,7 @@ def index(L):
     <div class="col" data-rise><h3 class="h3">{L["ch1_c1_h"]}</h3>
       <div class="card mock from"><ul>{"".join(need(it) for it in L["from_items"])}</ul></div></div>
     <div class="col" data-rise><h3 class="h3">{L["ch1_c2_h"]}</h3>
-      <div class="card mock">{"".join(f'<div class="who-row"><i class="{c}">{n[0]}</i><b>{n}</b><span class="meta">{r}</span></div>' for n, r, c in L["who"])}<div class="who-row invite"><i>+</i><b>{L["invite"]}</b></div></div></div>
+      <div class="card mock from">{"".join(who(*p) for p in L["who"])}<div class="who-row invite"><i>+</i><b>{L["invite"]}</b></div></div></div>
   </div>
 </section>
 
@@ -408,7 +415,7 @@ CHIPS_EN = [("Potatoes", "left:7%", "top:22%", -4, True, "potato"), ("Mince", "l
 EN = dict(
     lang="en", locale="en_US", dir="", root="", home="", other_root="ru/", other_lang="ru", other_name="Русский",
     title_index="Weekpot: Meal Plan & Budget for iPhone", title_privacy="Privacy policy · Weekpot", title_support="Support · Weekpot",
-    desc_index="Seven home-cooked dishes for the week, one grocery list on both your iPhones, and the month's food money read from your own receipts, right on your iPhone.",
+    desc_index="Seven home-cooked dishes for the week, one grocery list on both your iPhones, and what you spend on food each month, read from your receipts on your iPhone.",
     desc_privacy="Weekpot collects no data. Your household's week stays on your iPhone and in iCloud, open only to you and the people you invite.",
     desc_support="Help with Weekpot: write to the developer.",
     og_alt="Weekpot: your food week, sorted.", skip="Skip to content", nav_label="Main", pages_label="Pages",
@@ -416,7 +423,7 @@ EN = dict(
     badge_alt="Download on the App Store", out="Out now", soon="Coming to the App Store",
     credit="Apple, the Apple logo, App Store, iPhone and iCloud are trademarks of Apple Inc., registered in the U.S. and other countries.",
     h1="Your food week,<br>sorted.",
-    lead="Seven home-cooked dishes, one grocery list on both your iPhones, and the food money read from your own receipts.",
+    lead="Seven home-cooked dishes, one grocery list on both your iPhones, and what you spend on food, read from your receipts.",
     all_cooked="All cooked", all_bought="All bought.", food_until="Food until 30 December", cooked_btn="Mark as cooked", recipe="Recipe", next="Next", close="Close",
     again_label="Start the week again", week_label="Seven dishes in cooking order",
     said_cooked="{} cooked. Next: {}.", said_done="{} cooked. All cooked.", said_step="Step {} of {}. {}",
@@ -474,7 +481,7 @@ EN = dict(
                      steps=["Bolognese", "Bolognese, chicken with lentils", "Bolognese, chicken with lentils, lentil soup"]),
                 dict(k="chicken", name="Chicken breast", amount="1.1 kg", steps=["Chicken with lentils", "Chicken with lentils, chicken in soy sauce"])],
     ch1_c2_h="Only people you invite.",
-    who=[("Anna", "owner", "av-a"), ("Max", "in the family", "av-b")], invite="Invite",
+    who=[("Anna", ["owner"], "av-a"), ("Max", ["waiting", "in the family"], "av-b")], invite="Invite",
     ch2_h="The month's<br>food money.",
     ch2_line="Weekpot reads receipts on your iPhone.",
     shoot="Read the receipt", read_again="Read it again", check_h="Check the receipt", total="Total", said_read="Receipt read: 5 items, total {}.",
@@ -523,9 +530,9 @@ EN["privacy_body"] = f'''<p class="when">Effective 22 December 2026</p>
 EN["support_body"] = f'''<div class="mailbox"><b>{MAIL}</b><a class="button" href="mailto:{MAIL}?subject=Weekpot">Write an email</a></div>
 <p>Questions, ideas or something that does not work: write, and I will answer. A screenshot helps.</p>
 <h2>Sharing the week</h2>
-<p>In Weekpot's settings, open Sharing and invite the other person. Both of you need to be signed in to iCloud. If an invite does not open, check the iCloud sign-in in the Settings app and open the link again.</p>
+<p>In Weekpot's settings, open “Sharing” and invite the other person. Both of you need to be signed in to iCloud. If an invite does not open, check the iCloud sign-in in the Settings app and open the link again.</p>
 <h2>Reading a receipt</h2>
-<p>On Summary, tap Add a purchase and photograph the receipt. Check the items before you save: a long or creased receipt may need a fix.</p>
+<p>On “Summary”, tap “Add a purchase” and photograph the receipt. Check the items before you save: a long or creased receipt may need a fix.</p>
 <h2>Your data</h2>
 <p>Weekpot has no account and collects nothing: your week stays on your iPhone and in iCloud. The details are in the <a href="privacy.html">privacy policy</a>.</p>'''
 
@@ -592,12 +599,12 @@ RU = dict(
     items=[dict(k="potato", name="Картофель", amount="1 кг"), dict(k="onion", name="Лук", amount="500 г"),
            dict(k="carrot", name="Морковь", amount="500 г", ticked=True), dict(k="cucumber", name="Огурцы", amount="1 шт.")],
     item_cut=dict(name="Черри", amount="250 г"),
-    ch1_c1_h="Список из твоих блюд.",
+    ch1_c1_h="Список по твоим блюдам.",
     from_items=[dict(k="onion", name="Лук", amount="500 г",
                      steps=["Болоньезе", "Болоньезе, курица с чечевицей", "Болоньезе, курица с чечевицей, чечевичный суп"]),
                 dict(k="chicken", name="Куриное филе", amount="1,1 кг", steps=["Курица с чечевицей", "Курица с чечевицей, курица в соевом соусе"])],
     ch1_c2_h="Только для своих.",
-    who=[("Аня", "владелец", "av-a"), ("Макс", "в семье", "av-b")], invite="Пригласить",
+    who=[("Аня", ["владелец"], "av-a"), ("Макс", ["ждём ответа", "в семье"], "av-b")], invite="Пригласить",
     ch2_h="Траты на еду<br>за месяц.",
     ch2_line="Weekpot читает чеки прямо на&nbsp;iPhone.",
     shoot="Прочитать чек", read_again="Прочитать ещё раз", check_h="Проверь чек", total="Итого", said_read="Чек прочитан: 5 покупок, итого {}.",
@@ -648,7 +655,7 @@ RU["support_body"] = f'''<div class="mailbox"><b>{MAIL}</b><a class="button" hre
 <h2>Общая неделя</h2>
 <p>В настройках Weekpot открой «Общий доступ» и пригласи второго человека. Оба должны войти в iCloud. Если приглашение не открывается, проверь вход в iCloud в приложении «Настройки» и открой ссылку ещё раз.</p>
 <h2>Чтение чека</h2>
-<p>В Итогах нажми «Добавить покупку» и сфотографируй чек. Проверь покупки перед сохранением: длинный или мятый чек иногда нужно поправить.</p>
+<p>В «Итогах» нажми «Добавить покупку» и сфотографируй чек. Проверь покупки перед сохранением: длинный или мятый чек иногда нужно поправить.</p>
 <h2>Твои данные</h2>
 <p>В Weekpot нет аккаунта, и он ничего не собирает: неделя остаётся на iPhone и в iCloud. Подробнее в <a href="privacy.html">политике конфиденциальности</a>.</p>'''
 
