@@ -59,10 +59,12 @@
     ],
     // chapter two: the sun nearly gone; the shop on the far hill, where the receipts come from
     money: [
-      scene({ W: 1280, H: 1000, deep: .4, top: 310, gap: 120, seed: 7, sun: [980, 34, .2], shop: [180, .55], stars: 160,
+      scene({ W: 1280, H: 1000, deep: .4, top: 262, gap: 120, seed: 7, sun: [980, 34, .2], shop: [180, .55], stars: 160,
         front: function (u) { return (u - .4) * (u - .4) * .8 - .06; },
         clouds: clouds(1280, 0, [[.6, 220, .2, 9, 40, .45], [.25, 170, .16, 8, 30, .35]]) }),
-      scene({ W: 420, H: 1100, deep: .4, top: 310, gap: 80, seed: 8, sun: [90, 26, .2], shop: [372, .4], stars: 90, amp: [6, 7, 9, 12],
+      scene({ W: 720, H: 1360, deep: .4, top: 200, gap: 50, seed: 9, sun: [110, 30, .2], shop: [470, .55], stars: 110, amp: [6, 7, 9, 12],
+        clouds: clouds(720, 0, [[.5, 120, .5, 7, 30, .45]]) }),
+      scene({ W: 420, H: 1100, deep: .4, top: 150, gap: 45, seed: 8, sun: [90, 26, .2], shop: [250, .4], stars: 90, amp: [6, 7, 9, 12],
         clouds: clouds(420, 0, [[.5, 200, .5, 7, 30, .45]]) })
     ],
     // the footer: night, both windows lit
@@ -78,7 +80,7 @@
     doc: [
       scene({ W: 1440, H: 520, top: 330, gap: 70, seed: 9, sun: [1200, 30, -1.4], house: [1010, .62], stars: 220,
         front: function (u) { return (u - .75) * (u - .75) * .9 - .02; } }),
-      scene({ W: 760, H: 480, top: 330, gap: 60, seed: 11, sun: [680, 26, -1.4], house: [400, .5], stars: 140, amp: [5, 6, 8, 10] })
+      scene({ W: 760, H: 480, top: 330, gap: 60, seed: 11, sun: [120, 26, -1.4], house: [590, .5], stars: 140, amp: [5, 6, 8, 10] })
     ]
   };
 })();

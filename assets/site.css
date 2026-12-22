@@ -74,7 +74,7 @@ ol, ul { padding: 0; list-style: none; }
 .display { font: 600 64px/1.12 var(--display); letter-spacing: -.02em; text-wrap: balance; }
 .h2 { font: 600 48px/1.15 var(--display); letter-spacing: -.018em; }
 .h3 { font: 600 28px/1.2 var(--display); letter-spacing: -.012em; }
-.lead { font-size: 18px; line-height: 1.5; }
+.lead { font: 500 18px/1.5 var(--display); }
 .body { font-size: 16px; line-height: 1.5; color: var(--ink-2); }
 
 /* ---- nav: two floating groups, glass over the sky, paper over the page */
@@ -196,16 +196,20 @@ a.store-plate:hover { transform: translateY(-2px); }
 .mini svg.month { width: calc(100% + 40px); margin: 10px -20px 0; height: 170px; }
 
 /* ==== Statements: one large sentence, revealed word by word as it comes in ==== */
-.statement { padding: clamp(96px, 12vw, 160px) 0; text-align: center; }
-.statement .mark { width: 120px; margin: 0 auto 32px; }
+.statement { padding: clamp(80px, 9vw, 128px) 0; text-align: center; }
+.statement + .closing { margin-top: calc(-1 * clamp(48px, 8vw, 120px)); }
+.proof { display: inline-flex; align-items: center; gap: 12px; margin-top: 40px; padding: 10px 22px 10px 10px; border-radius: 22px; background: var(--panel); box-shadow: var(--lift); text-align: left; }
+.proof .txt { display: flex; flex-direction: column; gap: 2px; }
+.proof .name { font: 600 16px/20px var(--display); }
+.proof .meta { color: var(--accent); }
+.js .statement .h2 + .proof .tick svg { opacity: 0; transform: scale(.5); transition: opacity 150ms var(--hover) 700ms, transform 250ms var(--pop) 700ms; }
+.js .statement .h2.in + .proof .tick svg { opacity: 1; transform: none; }
 .statement .h2 { max-width: 22em; margin: 0 auto; font-size: clamp(30px, 3.6vw, 48px); text-wrap: balance; }
 .w { display: inline-block; }
 .js [data-words] .w { opacity: .12; filter: blur(6px); transform: translateY(8px); transition: opacity 500ms var(--reveal), filter 500ms var(--reveal), transform 500ms var(--reveal); transition-delay: calc(var(--i) * 32ms); }
 .js [data-words].in .w { opacity: 1; filter: blur(0); transform: none; }
 .hero [data-words] .w { transition-delay: calc(120ms + var(--i) * 60ms); }
 
-/* the pot: the app's PotDrawing, still, over the sentence about it */
-.pot { overflow: visible; }
 
 /* ==== Chapters: a picture with its heading on the sky and a paper panel laid over its foot ==== */
 .chapter { width: min(1280px, 100% - 2 * var(--gutter)); margin: 0 auto; }
@@ -222,7 +226,8 @@ a.store-plate:hover { transform: translateY(-2px); }
   .cols { grid-template-rows: auto 1fr; }
   .col { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 20px; align-content: start; }
   .col .h3 { margin-bottom: 0; align-self: end; }
-  .col .card { align-self: start; }
+  .cols:not(.even) .col .card { align-self: start; }
+  .months { --k: 1.7; }
 }
 .card { border-radius: 16px; background: var(--panel); box-shadow: var(--lift); padding: 20px; }
 .js [data-rise] { opacity: 0; filter: blur(8px); transform: translateY(16px); transition: opacity 1100ms var(--settle) 100ms, filter 1100ms var(--settle) 100ms, transform 1100ms var(--settle) 100ms; }
@@ -239,7 +244,7 @@ a.store-plate:hover { transform: translateY(-2px); }
 .item { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 14px; border: 0; background: none; text-align: left; cursor: pointer; border-radius: 0; }
 .item:first-child { border-radius: 22px 22px 0 0; } .item:last-child { border-radius: 0 0 22px 22px; }
 .item + .item::before { content: ""; position: absolute; left: 50px; right: 14px; top: 0; height: 1px; background: var(--hair); }
-.item:hover { background: #FBFAFC; }
+.item:hover .circle { box-shadow: inset 0 0 0 2px var(--accent); }
 .item:focus-visible { outline-offset: -2px; border-radius: 14px; }
 .circle { flex: none; width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 2px #CFC6D8; display: grid; place-items: center; transition: background-color 200ms var(--hover), box-shadow 200ms var(--hover); }
 .circle svg { width: 13px; height: 13px; fill: none; stroke: #fff; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transform: scale(.5); transition: opacity 150ms var(--hover), transform 250ms var(--pop); }
@@ -258,7 +263,8 @@ a.store-plate:hover { transform: translateY(-2px); }
 /* chapter one's columns: where an item comes from, who shares the week */
 .card .list { background: none; box-shadow: none; border-radius: 0; margin: -6px -6px; }
 .from .item { cursor: default; padding: 10px 6px; }
-.from .item .meta { white-space: normal; }
+.from .item .meta { white-space: normal; transition: opacity 300ms var(--text-in) 30ms; }
+.from .item .meta.out { opacity: 0; transition: opacity 120ms var(--text-out); }
 .from .item + .item::before { left: 42px; right: 6px; }
 .from .item:hover { background: none; }
 .who-row { display: flex; align-items: center; gap: 12px; min-height: 56px; }
@@ -267,7 +273,7 @@ a.store-plate:hover { transform: translateY(-2px); }
 .who-row b { font: 600 16px/20px var(--display); }
 .who-row .meta { margin-left: auto; }
 .who-row.invite b { color: var(--accent); }
-.who-row.invite i { background: none; box-shadow: inset 0 0 0 2px #D9CFE3; color: var(--accent); font-size: 20px; }
+.who-row.invite i { background: none; border: 2px dashed #CFC6D8; color: var(--accent); font-size: 20px; }
 .av-a { background: #A0669F; } .av-b { background: #E2694F; }
 
 /* the receipt read on the phone: the slip on a little dusk, as in the app's «Check the receipt» */
@@ -288,9 +294,9 @@ a.store-plate:hover { transform: translateY(-2px); }
 .shoot svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
 .shoot:hover { transform: translateY(-2px); box-shadow: 0 10px 22px -8px rgba(59, 29, 82, .6); }
 .shoot[aria-disabled="true"] { cursor: default; }
-.check { border-radius: 22px; background: var(--page); padding: 18px 18px 8px; min-height: 100%; }
+.check { padding: 2px 0 0; }
 .check-head { padding: 0 4px 10px; font: 700 20px/24px var(--display); }
-.check ol { border-radius: 16px; background: var(--panel); }
+.check ol { border-radius: 16px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--hair); }
 .check li { display: flex; justify-content: space-between; align-items: center; gap: 12px; height: 48px; padding: 0 16px; font: 500 16px/1 var(--display); white-space: nowrap; }
 .check li + li { border-top: 1px solid var(--hair); }
 .check li b { font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -303,12 +309,15 @@ a.store-plate:hover { transform: translateY(-2px); }
 .check-foot b { font-variant-numeric: tabular-nums; }
 
 /* chapter two's columns: the budget the receipts make, where it went */
-.months { display: flex; align-items: flex-end; gap: 10px; height: 150px; position: relative; padding-top: 22px; }
+.card.budget { display: flex; flex-direction: column; }
+.months { flex: 1; display: flex; align-items: flex-end; gap: 10px; min-height: 150px; position: relative; padding-top: 22px; }
 .months .mo { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; height: 100%; justify-content: flex-end; }
-.months .bar { width: 100%; max-width: 44px; height: var(--h); border-radius: 12px 12px 4px 4px; background: linear-gradient(180deg, #C9B2E2, #A56DAB); transform-origin: bottom; }
-.months .mo.now .bar { background: linear-gradient(180deg, #F4B391, #E3A9C4); }
+.months .bar { width: 100%; max-width: 44px; height: calc(var(--h) * var(--k, 1)); border-radius: 12px 12px 4px 4px; background: #B58CC4; transform-origin: bottom; }
+.months .mo.now .bar { background: #F0A98F; }
 .months .mo span { font: 500 13px/1 var(--display); color: var(--ink-2); }
-.months .line { position: absolute; left: 0; right: 0; bottom: calc(21px + var(--b)); border-top: 2px dotted var(--accent); }
+.months .line { position: absolute; left: 0; right: 0; bottom: calc(21px + var(--b) * var(--k, 1)); border-top: 2px dotted var(--accent); transition: transform 1100ms var(--settle) 1000ms, opacity 300ms var(--fade) 1000ms; }
+.js [data-rise] .months .line { transform: translateY(calc(var(--b) * var(--k, 1))); opacity: 0; }
+.js [data-rise].in .months .line { transform: none; opacity: 1; }
 .months .line span { position: absolute; right: 0; bottom: 6px; font: 600 13px/1 var(--display); color: var(--accent); background: var(--panel); padding-left: 6px; }
 .js [data-rise] .months .bar { transform: scaleY(0); transition: transform 600ms var(--bars) 300ms; }
 .js [data-rise].in .months .bar { transform: none; }
@@ -326,7 +335,7 @@ a.store-plate:hover { transform: translateY(-2px); }
 /* ==== Closing: the promise, with the week's groceries ticking off round it ==== */
 .closing { position: relative; display: grid; align-items: center; min-height: clamp(560px, 52vw, 680px); padding: 64px 0; text-align: center; overflow: hidden; }
 .closing .display { position: relative; z-index: 1; }
-.closing .lead { position: relative; z-index: 1; max-width: 30em; margin: 20px auto 0; color: var(--ink-2); text-wrap: balance; }
+.closing .lead { position: relative; z-index: 1; max-width: 30em; margin: 20px auto 0; color: var(--ink); text-wrap: balance; }
 .closing .store { position: relative; z-index: 1; margin-top: 32px; }
 .chips { position: absolute; inset: 110px 0 40px; pointer-events: none; }
 .chip { position: absolute; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px 0 8px; border-radius: 9999px; background: var(--panel); box-shadow: var(--lift); font: 500 14px/1 var(--display); white-space: nowrap; transform: rotate(var(--r, 0deg)); }
@@ -349,7 +358,8 @@ a.store-plate:hover { transform: translateY(-2px); }
 .faq summary i::after { transform: rotate(90deg); }
 .faq details[open] summary i { transform: rotate(45deg); }
 .faq details p { max-width: 36em; padding: 0 48px 22px 0; color: var(--ink-2); }
-.faq summary:hover i { box-shadow: var(--lift), 0 0 0 4px rgba(91, 42, 122, .08); }
+.faq summary i { transition: transform 200ms var(--tab), translate 200ms var(--hover), box-shadow 200ms var(--hover); }
+.faq summary:hover i { translate: 0 -2px; box-shadow: var(--lift), 0 6px 14px -6px rgba(59, 29, 82, .35); }
 
 /* ==== Footer: the hills at night, both windows lit ==== */
 .foot { position: relative; overflow: hidden; color: var(--cream); background: var(--night); min-height: 520px; display: flex; flex-direction: column; justify-content: space-between; padding: 64px 0 28px; }
@@ -431,7 +441,6 @@ a.store-plate:hover { transform: translateY(-2px); }
   .paper { padding: 28px 16px 32px; }
   .paper-line { font-size: 22px; }
   .h3 { font-size: 24px; }
-  .check { padding: 14px 12px 6px; }
   .check li { padding: 0 12px; }
   .check li .nm { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
   .check li .meta { margin-left: 0; }
@@ -444,6 +453,7 @@ a.store-plate:hover { transform: translateY(-2px); }
   .foot-legal { flex-direction: column; align-items: flex-start; }
   .foot-legal p { text-align: left; }
   .doc-top { height: 240px; }
+  .doc-top .display { font-size: 30px; }
 }
 @media (max-width: 370px) {
   .wcard { width: 320px; }
@@ -459,6 +469,7 @@ a.store-plate:hover { transform: translateY(-2px); }
   .wrow.is-cooked .tick { animation: none; }
   .js [data-rise] .months .bar, .js [data-rise] .cats .track i { transform: none; transition: none; }
   .js .chip { transform: rotate(var(--r, 0deg)); transition: opacity 300ms var(--fade); }
+  .js .statement .h2 + .proof .tick svg, .js [data-rise] .months .line { transform: none; transition: opacity 300ms var(--fade); }
   .circle svg { transform: none; transition: opacity 300ms var(--fade); }
   .slip-wrap.reading .flash { animation: flash 300ms var(--fade); }
   .check li.got { animation: fade 300ms var(--fade) both; }

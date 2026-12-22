@@ -38,20 +38,6 @@ HILLS = ('<svg class="hills" viewBox="0 0 380 60" preserveAspectRatio="none" ari
          '<path d="M0 24C60 8 112 12 170 24S292 40 380 14V60H0Z" fill="rgba(106,60,134,.55)"/>'
          '<path d="M0 42C70 28 140 32 200 42S322 52 380 34V60H0Z" fill="#3B1D52"/></svg>')
 
-# The pot of «Приёмы пищи» (MealPlan SceneDrawings.swift, PotDrawing, 168 x 150), in the app's light colours; a still
-# drawing over the statement it illustrates (the tap-to-rock toy was cut in polish round 1).
-POT = ('<svg class="pot" viewBox="0 0 168 150" width="120" height="107" aria-hidden="true"><g class="body">'
-       '<g class="steam" fill="none" stroke="#2A1238" stroke-opacity=".45" stroke-width="4" stroke-linecap="round">'
-       '<path d="M58 34c0-12 10-12 10-24"/><path d="M84 30c0-12 10-12 10-24"/><path d="M110 34c0-12 10-12 10-24"/></g>'
-       '<path d="M116 52L146 8" stroke="#47205F" stroke-width="7" stroke-linecap="round"/>'
-       '<path d="M22 58C22 50.8 49.8 45 84 45S146 50.8 146 58 118.2 71 84 71 22 65.2 22 58Z" fill="#E2694F"/>'
-       '<path d="M55 57a7 7 0 0 1 14 0 7 7 0 0 1-14 0zM86 61a6 6 0 0 1 12 0 6 6 0 0 1-12 0z" fill="#FFE2B8"/>'
-       '<path d="M18 82H6V96H18M150 82H162V96H150" fill="none" stroke="#C4503F" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>'
-       '<path d="M20 58H148V116Q148 140 124 140H44Q20 140 20 116Z" fill="#E2694F"/>'
-       '<path d="M20 58H148V68H20Z" fill="#C4503F"/>'
-       '<path d="M34 84V112Q34 124 46 126" fill="none" stroke="#FFE2B8" stroke-opacity=".6" stroke-width="5" stroke-linecap="round"/>'
-       '</g></svg>')
-
 # «Куда ушло» marks (MealPlan PurchaseDrawings.swift, SpendingMark, 40 x 40), light colours.
 C = dict(print="#D3BEDF", timber="#5B2A7A", roof="#E2694F", roofShade="#C4503F", roomTop="#FFF1DC", crownShade="#7F4A8E", gold="#F6BE73", goldShade="#E09A4E")
 
@@ -227,8 +213,9 @@ def week_rows(L):
 def item(it, pressed=False, button=True):
     tag = "button" if button else "div"
     extra = f' type="button" aria-pressed="{"true" if pressed else "false"}" data-k="{it["k"]}"' if button else ""
+    steps = f' data-steps="{html.escape(json.dumps(it["steps"], ensure_ascii=False))}"' if it.get("steps") else ""
     return (f'<{tag} class="item"{extra}><span class="circle">{TICK}</span><span class="txt"><span class="name">{it["name"]}</span>'
-            f'<span class="meta">{it["meta"]}</span></span><span class="price">{it["price"]}</span></{tag}>')
+            f'<span class="meta"{steps}>{it["meta"]}</span></span><span class="price">{it["price"]}</span></{tag}>')
 
 
 def index(L):
@@ -238,7 +225,7 @@ def index(L):
         f'<span class="count" data-count>{L["count"].format(1, len(L["items"]))}</span></div>'
         f'<div class="list" role="group" aria-label="{L["phone_label"].format(L["people"][who])}">'
         + "".join(item(it, it.get("ticked", False)) for it in L["items"]) + '</div></div>')
-    chips = "".join(f'<span class="chip" style="--i:{i};--r:{c[3]}deg;{c[1]};{c[2]}"{" data-tick" if c[4] else ""}><span class="circle">{TICK}</span>{c[0]}</span>'
+    chips = "".join(f'<span class="chip{" ticked" if c[4] else ""}" style="--i:{i};--r:{c[3]}deg;{c[1]};{c[2]}"><span class="circle">{TICK}</span>{c[0]}</span>'
                     for i, c in enumerate(L["chips"]))
     cats = "".join(f'<li>{mark(k)}<b>{n}</b><span class="sum">{s}</span><span class="track"><i style="--w:{w}%"></i></span></li>' for k, n, s, w in L["cats"])
     months = "".join(f'<span class="mo{" now" if j == 3 else ""}"><span class="bar" style="--h:{h}px"></span><span>{m}</span></span>' for j, (m, h) in enumerate(L["budget_months"]))
@@ -274,8 +261,8 @@ def index(L):
 
 <!-- ===== Statement: why seven dishes and not a grid ===== -->
 <section class="statement wrap">
-  <div class="mark">{POT}</div>
   <p class="h2" data-words>{words(L["statement"])}</p>
+  <div class="proof mock" aria-hidden="true"><span class="tick">{TICK}</span><span class="txt"><span class="name">{L["dishes"][2]["name"]}</span><span class="meta">{L["dishes"][2]["cooked"]}</span></span></div>
 </section>
 
 <!-- ===== Chapter: one week, two phones ===== -->
@@ -317,9 +304,9 @@ def index(L):
       </div>
     </div>
   </div>
-  <div class="cols">
+  <div class="cols even">
     <div class="col" data-rise><h3 class="h3">{L["ch2_c1_h"]}</h3>
-      <div class="card mock"><div class="mini-head"><span>{L["budget_h"]}</span><span>{L["budget_v"]}</span></div>
+      <div class="card mock budget"><div class="mini-head"><span>{L["budget_h"]}</span><span>{L["budget_v"]}</span></div>
         <div class="months" style="--b:{L["budget_px"]}px">{months}<span class="line"><span>{L["budget_mark"]}</span></span></div></div></div>
     <div class="col" data-rise><h3 class="h3">{L["ch2_c2_h"]}</h3>
       <div class="card mock"><ol class="cats">{cats}</ol></div></div>
@@ -406,7 +393,10 @@ EN = dict(
            dict(k=2, name="Cherry tomatoes", meta="250 g · pasta bake", price="€1.18", ticked=True), dict(k=3, name="Carrots", meta="900 g · lentil soup", price="€1.16"),
            dict(k=4, name="Garlic", meta="1 pack · lentil stew", price="€0.99")],
     ch1_c1_h="One shared list.", ch1_c1_p="Built from the week's dishes and shared by both of you.",
-    from_items=[dict(name="Onions", meta="1 kg · potato bake, goulash, lentil stew", price="€0.86"), dict(name="Rice", meta="1 kg · chicken in soy sauce, goulash", price="€1.49")],
+    from_items=[dict(name="Onions", meta="1 kg · potato bake, goulash, lentil stew", price="€0.86",
+                     steps=["300 g · potato bake", "700 g · potato bake, goulash", "1 kg · potato bake, goulash, lentil stew"]),
+                dict(name="Rice", meta="1 kg · chicken in soy sauce, goulash", price="€1.49",
+                     steps=["500 g · chicken in soy sauce", "1 kg · chicken in soy sauce, goulash"])],
     ch1_c2_h="Only who you invite.", ch1_c2_p="The week lives in your own iCloud and is shared only with the person you invite.",
     who=[("Anna", "owner", "av-a"), ("Max", "in the family", "av-b")], invite="Invite",
     ch2_h="The month's<br>food money.",
@@ -428,7 +418,7 @@ EN = dict(
     faq=[("Is there an account to make?", "No. There is nothing to sign up for: Weekpot keeps your week in your own iCloud."),
          ("Breakfast, lunch or dinner?", "Any dish works for any of them. There is no grid of fixed meals: one pot often lasts two days."),
          ("Does it plan sweets?", "No. Weekpot does not plan or suggest them. Want some? Buy them."),
-         ("Why drawings, not tables?", "The week and the month are shown as hand-drawn, animated scenes. The hills on this page come from the app: tap them."),
+         ("What are the drawings?", "The week and the month are shown as hand-drawn, animated scenes. The hills on this page come from the app: tap them."),
          ("What is the camera for?", "Only for photos of receipts. They are read on your iPhone with Apple's on-device text recognition; Weekpot keeps what it read, the items and their sums, not the photo.")],
     privacy_h="Privacy policy.", support_h="Support.",
 )
@@ -498,7 +488,10 @@ RU = dict(
            dict(k=2, name="Помидоры черри", meta="250 г · макароны", price="1,18 €", ticked=True), dict(k=3, name="Морковь", meta="900 г · суп", price="1,16 €"),
            dict(k=4, name="Чеснок", meta="1 уп. · рагу", price="0,99 €")],
     ch1_c1_h="Один список.", ch1_c1_p="Собран из блюд недели и общий на двоих.",
-    from_items=[dict(name="Лук", meta="1 кг · запеканка, гуляш, рагу", price="0,86 €"), dict(name="Рис", meta="1 кг · курица в соевом соусе, гуляш", price="1,49 €")],
+    from_items=[dict(name="Лук", meta="1 кг · запеканка, гуляш, рагу", price="0,86 €",
+                     steps=["300 г · запеканка", "700 г · запеканка, гуляш", "1 кг · запеканка, гуляш, рагу"]),
+                dict(name="Рис", meta="1 кг · курица в соевом соусе, гуляш", price="1,49 €",
+                     steps=["500 г · курица в соевом соусе", "1 кг · курица в соевом соусе, гуляш"])],
     ch1_c2_h="Только для своих.", ch1_c2_p="Неделя живёт в твоём собственном iCloud, и её видит только тот, кого ты пригласишь.",
     who=[("Аня", "владелец", "av-a"), ("Макс", "в семье", "av-b")], invite="Пригласить",
     ch2_h="Деньги на еду<br>за месяц.",
@@ -520,7 +513,7 @@ RU = dict(
     faq=[("Нужен ли аккаунт?", "Нет. Регистрироваться негде: Weekpot хранит неделю в твоём собственном iCloud."),
          ("Завтрак, обед или ужин?", "Любое блюдо годится в любое время. Сетки приёмов пищи нет: одной кастрюли часто хватает на два дня."),
          ("А сладкое?", "Weekpot не планирует и не предлагает сладости. Захочется? Купи."),
-         ("Почему рисунки, а не таблицы?", "Неделя и месяц показаны рисованными живыми сценами. Холмы на этой странице взяты из приложения: нажми на них."),
+         ("Что за рисунки?", "Неделя и месяц показаны рисованными живыми сценами. Холмы на этой странице взяты из приложения: нажми на них."),
          ("Зачем приложению камера?", "Только чтобы фотографировать чеки. Они распознаются на самом iPhone встроенным распознаванием текста Apple; Weekpot сохраняет прочитанное, покупки и их суммы, а не само фото.")],
     privacy_h="Конфиденциальность.", support_h="Поддержка.",
 )
@@ -555,7 +548,7 @@ RU["support_body"] = f'''<div class="mailbox"><b>{MAIL}</b><a class="button" hre
 <p>В Weekpot нет аккаунта, и он ничего не собирает: неделя остаётся на iPhone и в твоём собственном iCloud. Подробнее в <a href="privacy.html">политике конфиденциальности</a>.</p>'''
 
 
-RAW = {"said_cooked", "said_done", "total_fmt", "decimal", "count", "lang", "locale", "dir", "root", "home", "other_root", "other_lang"}
+RAW = {"said_cooked", "said_done", "total_fmt", "decimal", "count", "lang", "locale", "dir", "root", "home", "other_root", "other_lang", "steps"}
 
 
 def glue(v):

@@ -191,9 +191,24 @@
     rec.onseen = function () { later(500, function () { read(false); }); };
   })();
 
-  // ==== Closing: the groceries round the promise tick off one by one, once
-  var closing = $('.closing');
-  if (closing) closing.onseen = function () {
-    $$('.chip[data-tick]', closing).forEach(function (c, j) { later(reduce.matches ? 0 : 900 + j * 380, function () { c.classList.add('ticked'); }); });
-  };
+  // ==== The shared list is built from the week's dishes: once on view, each row's quantity runs through the
+  //      dishes that need it (300 g, 700 g, 1 kg), swapping on the app's text curves
+  $$('.from').forEach(function (cardEl) {
+    var col = cardEl.closest('[data-rise]'), metas = $$('.meta[data-steps]', cardEl);
+    if (!col || !metas.length) return;
+    var plans = metas.map(function (m) { return JSON.parse(m.getAttribute('data-steps')); });
+    metas.forEach(function (m, i) { m.textContent = plans[i][0]; });
+    col.onseen = function () {
+      var most = Math.max.apply(null, plans.map(function (p) { return p.length; }));
+      for (var k = 1; k < most; k++) (function (k) {
+        later(900 + (k - 1) * 800, function () {
+          metas.forEach(function (m, i) {
+            if (k >= plans[i].length) return;
+            m.classList.add('out');
+            later(130, function () { m.textContent = plans[i][k]; m.classList.remove('out'); });
+          });
+        });
+      })(k);
+    };
+  });
 })();
