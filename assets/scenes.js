@@ -24,13 +24,15 @@
     var lo = -1e9; for (var q = 40; q <= 340; q += 10) lo = Math.max(lo, ridgeAt(H[3], x + q * k));
     return { i: 3, at: [x, Math.round(lo - 214 * k), k] };
   }
-  function shop(H, x, k) { var lo = -1e9; for (var q = 0; q <= 150; q += 10) lo = Math.max(lo, ridgeAt(H[2], x + q * k)); return { i: 2, at: [x, Math.round(lo - 196 * k), k], far: .12 }; }
+  // the shop: on the third ridge in the haze, or (i 3) on the nearest one
+  function shop(H, x, k, i) { var lo = -1e9; for (var q = 0; q <= 150; q += 10) lo = Math.max(lo, ridgeAt(H[i], x + q * k)); return { i: i, at: [x, Math.round(lo - (i === 3 ? 206 : 196) * k), k], far: i === 3 ? 0 : .12, foot: lo }; }
   function scene(o) {
     var H = hills(o), z = { W: o.W, H: o.H, deep: o.deep || 0, hills: H, stars: o.stars || 0, clouds: o.clouds || [], tufts: o.tufts || [],
       front: { light: ['#5E3380', '#42205D'], dark: ['#4E2F6A', '#331F4C'], night: ['#2E1D44', '#1A1029'] },
       mist: [[[o.W * .3, o.W * .16, .8], [o.W * .75, o.W * .12, .6]], [[o.W * .55, o.W * .18, 1]], [[o.W * .2, o.W * .16, .8], [o.W * .7, o.W * .14, .7]]] };
     if (o.house) { z.house = house(H, o.house[0], o.house[1]); var f = z.house.at, k = f[2]; z.fences = o.fence === false ? [] : [[f[0] + 20 * k, f[0] + 96 * k, 6, 1.6 * k / .62], [f[0] + 316 * k, f[0] + 380 * k, 5, 1.6 * k / .62]]; }
-    if (o.shop) z.shop = shop(H, o.shop[0], o.shop[1]);
+    if (o.shop) z.shop = shop(H, o.shop[0], o.shop[1], o.shop[2] || 2);
+    if (o.shade) { z.shade = o.shade; z.upto = o.upto; z.ground = z.house ? z.house.at[1] + 214 * z.house.at[2] : z.shop.foot; }
     var sx = o.sun[0], sr = o.sun[1]; z.sun = [sx, Math.round(ridgeAt(H[1], sx) - sr * (o.sun[2] === undefined ? .55 : o.sun[2])), sr]; z.drop = Math.round(sr * 2.6);
     return z;
   }
@@ -49,23 +51,23 @@
         front: function (u) { return u < .55 ? -.12 : (u - .55) * .4; },
         clouds: clouds(420, 0, [[.7, 1000, .45, 7, 30, .6], [.25, 950, .4, 6, 26, .4]]) })
     ],
-    // chapter one: later, the house in the middle distance with both windows lit. The scenes stand on their foot, so H
-    // follows the chapter's height: a taller panel needs a taller scene, or the paper covers the house
+    // chapter one: later, the house in the middle distance with both windows lit. The chapters' scenes hang from the
+    // white panel (`ground` in land.js), so H is only deep enough for the tallest panel and `shade` ends the near hill's colour
     phones: [
-      scene({ W: 1280, H: 1151, deep: .35, top: 300, gap: 120, seed: 5, sun: [300, 40, .35], house: [820, .78], stars: 120,
+      scene({ W: 1280, H: 2400, shade: 1151, deep: .35, top: 300, gap: 120, seed: 5, sun: [300, 40, .35], house: [820, .78], stars: 120,
         front: function (u) { return (u - .6) * (u - .6) * .9 - .05; },
         clouds: clouds(1280, 0, [[.3, 210, .2, 9, 40, .55], [.7, 150, .16, 8, 30, .4]]) }),
-      scene({ W: 420, H: 1429, deep: .35, top: 300, gap: 80, seed: 6, sun: [90, 28, .35], house: [170, .5], stars: 70, amp: [6, 7, 9, 12],
+      scene({ W: 420, H: 2400, shade: 1429, upto: 560, deep: .35, top: 300, gap: 80, seed: 6, sun: [90, 28, .35], house: [200, .5], stars: 70, amp: [6, 7, 9, 12],
         clouds: clouds(420, 0, [[.4, 200, .5, 7, 30, .5]]) })
     ],
     // chapter two: the sun nearly gone; the shop on the far hill, where the receipts come from
     money: [
-      scene({ W: 1280, H: 1000, deep: .4, top: 262, gap: 120, seed: 7, sun: [980, 34, .2], shop: [180, .55], stars: 160,
-        front: function (u) { return (u - .4) * (u - .4) * .8 - .06; },
+      scene({ W: 1280, H: 2400, shade: 1000, deep: .4, top: 290, gap: 120, seed: 7, sun: [640, 40, .5], shop: [900, .9, 3], tufts: [[872, 1.2], [1058, 1], [1082, 1.3]], stars: 160,
+        front: function (u) { return (u - .72) * (u - .72) * .9 - .05; },
         clouds: clouds(1280, 0, [[.6, 220, .2, 9, 40, .45], [.25, 170, .16, 8, 30, .35]]) }),
-      scene({ W: 720, H: 1360, deep: .4, top: 200, gap: 50, seed: 9, sun: [110, 30, .2], shop: [470, .55], stars: 110, amp: [6, 7, 9, 12],
-        clouds: clouds(720, 0, [[.5, 120, .5, 7, 30, .45]]) }),
-      scene({ W: 420, H: 1100, deep: .4, top: 150, gap: 45, seed: 8, sun: [90, 26, .2], shop: [250, .4], stars: 90, amp: [6, 7, 9, 12],
+      scene({ W: 720, H: 2400, shade: 1360, upto: 820, deep: .4, top: 260, gap: 70, seed: 9, sun: [150, 32, .5], shop: [490, .72, 3], stars: 110, amp: [6, 7, 9, 12],
+        clouds: clouds(720, 0, [[.5, 160, .5, 7, 30, .45]]) }),
+      scene({ W: 420, H: 2400, shade: 1100, upto: 560, deep: .4, top: 260, gap: 60, seed: 8, sun: [90, 28, .5], shop: [262, .62, 3], stars: 90, amp: [6, 7, 9, 12],
         clouds: clouds(420, 0, [[.5, 200, .5, 7, 30, .45]]) })
     ],
     // the footer: night, both windows lit

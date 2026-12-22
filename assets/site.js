@@ -19,14 +19,19 @@
   // ---- the drawn scenes (land.js); a tap anywhere on the hills sends a ring of light over them
   var lands = {};
   $$('canvas[data-land]').forEach(function (c, i) {
-    var key = c.getAttribute('data-land');
-    if (window.Land && window.WeekpotScenes && WeekpotScenes[key]) lands[c.closest('.hero') ? 'hero' : key + i] = Land.mount(c, { scenes: WeekpotScenes[key], eve: +c.getAttribute('data-eve') });
+    var key = c.getAttribute('data-land'), paper = c.parentNode.querySelector('.paper');
+    if (window.Land && window.WeekpotScenes && WeekpotScenes[key]) lands[c.closest('.hero') ? 'hero' : key + i] = Land.mount(c, { scenes: WeekpotScenes[key], eve: +c.getAttribute('data-eve'), ground: paper && function () { return paper.offsetTop; } });
   });
 
   // ---- reveals: words, panels and charts come in once, when they reach the screen
   var seen = new IntersectionObserver(function (es) {
-    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); if (e.target.onseen) e.target.onseen(); } });
-  }, { threshold: .2, rootMargin: '0px 0px -8% 0px' });
+    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); } });
+  }, { rootMargin: '0px 0px -10% 0px' });
+  // a demonstration waits until the thing it moves is on the screen, then plays once
+  function onView(el, share, fn) {
+    var o = new IntersectionObserver(function (es) { if (es[es.length - 1].isIntersecting) { o.disconnect(); fn(); } }, { threshold: share });
+    o.observe(el);
+  }
   $$('[data-words], [data-rise], .closing').forEach(function (el) { if (!el.closest('.hero')) seen.observe(el); });
   requestAnimationFrame(function () { requestAnimationFrame(function () { $$('.hero [data-words]').forEach(function (el) { el.classList.add('in'); }); }); });
 
@@ -39,6 +44,14 @@
     var title = $('[data-title]', card), sub = $('[data-sub]', card), said = $('[data-said]', card), bowls = $('.wbowls', card), fire = $('.fire', card);
     var act = $('.wact', card), cook = $('.wcook', card), recipe = $('.wrecipe', card), again = $('.again', card), list = $('ol', card), sheet = $('.wsheet', card);
     var slots, cooked, busy = false, EVE0 = .62, EVE1 = 1.78, OVER = 'cubic-bezier(.3,1.32,.55,1)', SPRING = 'cubic-bezier(.3,1.16,.46,1)';
+    var stock = $('.float-cart .shelf'), wanted = stock ? $$('.thing[data-g]:not(.has)', stock) : [], WEEK = 24;
+    /** The shelf beside the card fills as the week is cooked: nothing is left to buy when the last lid is on */
+    function shop() {
+      if (!stock) return;
+      var k = (cooked.filter(Boolean).length - data.cooked.length) / (N - data.cooked.length), left = Math.round(wanted.length * (1 - k));
+      wanted.forEach(function (g, i) { g.classList.toggle('has', i < wanted.length - left); });
+      $('[data-left]', stock).textContent = left ? data.left.replace('{}', left).replace('{}', WEEK) : data.all_bought;
+    }
     function start() { slots = week.map(function (d, i) { return i; }); cooked = week.map(function (d, i) { return data.cooked.indexOf(i) >= 0; }); }
     function done() { return cooked.every(Boolean); }
     function fill(text) { for (var i = 1; i < arguments.length; i++) text = text.replace('{}', arguments[i]); return text; }
@@ -46,6 +59,7 @@
     function sky(dur) {
       var k = (cooked.filter(Boolean).length - data.cooked.length) / (N - data.cooked.length);
       if (lands.hero) lands.hero.go({ eve: EVE0 + (EVE1 - EVE0) * Math.pow(k, 1.15), sink: 1.25 * k }, dur);
+      shop();
     }
     /** Puts every dish in its place; with `ms` the ones that change place fly there */
     function place(ms) {
@@ -125,13 +139,13 @@
       $('#recipe-title').textContent = week[i].name;
       bars.innerHTML = week[i].steps.map(function () { return '<i></i>'; }).join(''); steps.innerHTML = week[i].steps.map(function (t) { return '<p>' + t + '</p>'; }).join('');
       sheet.hidden = false; list.inert = act.inert = true; step(0);
-      move(sheet, reduce.matches ? [{ opacity: 0 }, { opacity: 1 }] : [{ transform: 'translateY(105%)' }, { transform: 'none' }], reduce.matches ? 300 : 520, 'cubic-bezier(.19,1,.22,1)');
+      move(sheet, reduce.matches ? [{ opacity: 0 }, { opacity: 1 }] : [{ transform: 'translateY(180%)' }, { transform: 'none' }], reduce.matches ? 300 : 620, 'cubic-bezier(.19,1,.22,1)');
       next.focus({ preventScroll: true });
     }
     function hide(then) {
       if (open < 0) return;
       open = -1; list.inert = act.inert = false;
-      var a = sheet.animate(reduce.matches ? [{ opacity: 1 }, { opacity: 0 }] : [{ transform: 'none' }, { transform: 'translateY(105%)' }], { duration: reduce.matches ? 200 : 260, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' });
+      var a = sheet.animate(reduce.matches ? [{ opacity: 1 }, { opacity: 0 }] : [{ transform: 'none' }, { transform: 'translateY(180%)' }], { duration: reduce.matches ? 200 : 300, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' });
       a.onfinish = function () { sheet.hidden = true; a.cancel(); if (then) then(); };
       (then ? cook : back && back !== document.body ? back : recipe).focus({ preventScroll: true });
     }
@@ -170,11 +184,11 @@
     start();
   })();
 
-  // ==== Two phones: a tick on one puts the thing on its shelf and arrives on the other through iCloud (the dotted
-  //      link carries it), where the same place fills
+  // ==== Two phones: a tick on one puts the thing on its shelf and arrives on the other through iCloud: the
+  //      thing itself rides the wire between them, and the same place fills
   var sync = $('[data-sync]');
   if (sync) (function () {
-    var phones = $$('.phone', sync), arc = $('.link-arc', sync), path = arc && $('path', arc), dot = arc && $('circle', arc);
+    var phones = $$('.phone', sync), link = $('.link', sync), cargo = $('.cargo', link), thing = $('use', cargo);
     function set(p, k, on) {
       $('.item[data-k="' + k + '"]', p).setAttribute('aria-pressed', on ? 'true' : 'false');
       $('.thing[data-g="' + k + '"]', p).classList.toggle('has', on);
@@ -182,27 +196,27 @@
       $('[data-left]', p).textContent = data.left.replace('{}', 24 - n).replace('{}', 24);
       $('[data-sec-left]', p).textContent = data.sec_left.replace('{}', 8 - n);
     }
-    function travel(fromLeft, done) {
-      if (reduce.matches || !arc || getComputedStyle(arc).display === 'none') return later(reduce.matches ? 300 : 650, done);
-      var L = path.getTotalLength(), t0 = performance.now(), D = 620;
-      dot.style.opacity = 1;
-      (function step(now) {
-        var k = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - k, 3), at = path.getPointAtLength((fromLeft ? e : 1 - e) * L);
-        dot.setAttribute('cx', at.x); dot.setAttribute('cy', at.y); dot.style.opacity = k < .85 ? 1 : (1 - k) / .15;
-        if (k < 1) requestAnimationFrame(step); else done();
-      })(t0);
+    function travel(k, there, on, done) {
+      if (reduce.matches) return later(300, done);
+      var w = link.offsetWidth, h = link.offsetHeight, down = w < h, frames = [], i, q, x, y;
+      for (i = 0; i <= 12; i++) {                          // along the wire: the arc of build.py, or straight down on a phone
+        q = there ? i / 12 : 1 - i / 12; x = down ? w / 2 : q * w; y = down ? q * (h + 72) - 24 : (46 * (1 - q) * (1 - q) - 20 * q * (1 - q) + 46 * q * q) / 48 * h;
+        frames.push({ transform: 'translate(' + x + 'px,' + (y + (down ? 10 : 4)) + 'px)', opacity: on ? 1 : .45 });
+      }
+      thing.setAttribute('href', '#g-' + k);
+      cargo.animate(frames, { duration: 760, easing: 'cubic-bezier(.45,0,.3,1)' }).onfinish = done;
     }
     phones.forEach(function (p, pi) {
       $$('.item', p).forEach(function (b) {
         b.addEventListener('click', function () {
           var k = b.getAttribute('data-k'), on = b.getAttribute('aria-pressed') !== 'true', other = phones[1 - pi];
           set(p, k, on);
-          travel(pi === 0, function () { set(other, k, on); });
+          travel(k, pi === 0, on, function () { set(other, k, on); });
         });
       });
     });
     // shown once by itself when it comes into view, then it waits for the visitor
-    sync.onseen = function () { later(1300, function () { var b = $('.item', phones[0]), k = b.getAttribute('data-k'); if (b.getAttribute('aria-pressed') !== 'true') { set(phones[0], k, true); travel(true, function () { set(phones[1], k, true); }); } }); };
+    onView($('.list', phones[0]), .5, function () { later(900, function () { var b = $('.item', phones[0]), k = b.getAttribute('data-k'); if (b.getAttribute('aria-pressed') !== 'true') { set(phones[0], k, true); travel(k, true, true, function () { set(phones[1], k, true); }); } }); });
   })();
 
   // ==== The receipt: the shutter flashes, a line of light reads down the slip, and each printed line it passes lights
@@ -210,7 +224,7 @@
   var rec = $('[data-receipt]');
   if (rec) (function () {
     var btn = $('.shoot', rec), label = $('span', btn), wrap = $('.slip-wrap', rec), slipEl = $('.slip', wrap), scan = $('.scan', wrap);
-    var rows = $$('.check li', rec), lines = $$('.slip .ln', rec), foot = $('[data-total-foot]', rec), said = $('[data-read]', rec);
+    var rows = $$('.check li[data-sum]', rec), lines = $$('.slip .ln', rec), foot = $('[data-total-foot]', rec), said = $('[data-read]', rec);
     var again = btn.getAttribute('data-label-again'), busy = false, shown = 0, tween = 0, D = 1600;
     var sums = rows.map(function (r) { return parseFloat(r.getAttribute('data-sum')); });
     var total = sums.reduce(function (a, b) { return a + b; }, 0);
@@ -219,7 +233,7 @@
     function count(to) {                                                // the total runs up to the new sum in 300 ms
       var from = shown, t0 = performance.now(); cancelAnimationFrame(tween);
       if (reduce.matches) { shown = to; foot.textContent = money(to); return; }
-      (function f(now) { var k = Math.min(1, (now - t0) / 300), e = 1 - Math.pow(1 - k, 3); shown = from + (to - from) * e; foot.textContent = money(shown); if (k < 1) tween = requestAnimationFrame(f); })(t0);
+      (function f(now) { var k = Math.max(0, Math.min(1, (now - t0) / 300)), e = 1 - Math.pow(1 - k, 3); shown = from + (to - from) * e; foot.textContent = money(shown); if (k < 1) tween = requestAnimationFrame(f); })(t0);
     }
     var sum = 0, next = 0;
     function land() { lines[next].classList.add('lit'); rows[next].classList.remove('ghost'); rows[next].classList.add('got'); sum += sums[next]; next++; count(sum); }
@@ -247,17 +261,17 @@
     btn.addEventListener('click', function () { read(true); });
     // with scripts on, the check starts unread and reads itself once, as the panel comes in
     rows.forEach(function (r) { r.classList.add('ghost'); }); foot.textContent = money(0);
-    rec.onseen = function () { later(500, function () { read(false); }); };
+    onView(wrap, .6, function () { later(500, function () { read(false); }); });
   })();
 
   // ==== The shared list is built from the week's dishes: once on view, the dishes each product is for come in one
   //      after another, swapping on the app's text curves
   $$('.from').forEach(function (cardEl) {
-    var col = cardEl.closest('[data-rise]'), metas = $$('[data-steps]', cardEl);
-    if (!col || !metas.length) return;
+    var metas = $$('[data-steps]', cardEl);
+    if (!metas.length) return;
     var plans = metas.map(function (m) { return JSON.parse(m.getAttribute('data-steps')); });
     metas.forEach(function (m, i) { m.textContent = plans[i][0]; });
-    col.onseen = function () {
+    onView(cardEl, .6, function () {
       var most = Math.max.apply(null, plans.map(function (p) { return p.length; }));
       for (var k = 1; k < most; k++) (function (k) {
         later(900 + (k - 1) * 800, function () {
@@ -268,6 +282,16 @@
           });
         });
       })(k);
-    };
+    });
   });
+
+  // ==== The groceries round the closing words: silhouettes that are bought one after another, and at a tap
+  var closing = $('.closing');
+  if (closing) (function () {
+    var chips = $$('.chip', closing), first = chips.filter(function (c) { return c.classList.contains('ticked'); });
+    function buy(c, on) { c.classList.toggle('ticked', on); $('.thing', c).classList.toggle('has', on); }
+    first.forEach(function (c) { buy(c, false); });
+    onView($('.display', closing), .5, function () { first.forEach(function (c, i) { later(700 + i * 220, function () { buy(c, true); }); }); });
+    chips.forEach(function (c) { c.addEventListener('click', function () { buy(c, !c.classList.contains('ticked')); }); });
+  })();
 })();

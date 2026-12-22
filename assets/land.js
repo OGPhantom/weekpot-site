@@ -138,7 +138,7 @@
       .concat([].concat.apply([], tufts.map(function (t, g) { return Array.from({ length: 8 }, function (_, i) { var d = i - 3.5; return [t[0] + d * 1.5 + rand(i + g * 9), t[1] * (17 - Math.abs(d) * 2.1 + 5 * rand(i + g * 17)), t[1] * (d * 1.9 + 1.4)]; }); })));
     if (s.house && s.house.i === 3) { var hx0 = s.house.at[0] + 96 * s.house.at[2], hx1 = s.house.at[0] + 300 * s.house.at[2]; blades = blades.filter(function (b) { return b[0] < hx0 || b[0] > hx1; }); }
     var stars = Array.from({ length: s.stars || 0 }, function (_, i) { return [rand(i + 40) * s.W, rand(i + 80) * (hills[0].top - 10) * .85, .5 + 1.1 * rand(i + 120), rand(i + 160)]; });
-    return { W: s.W, H: s.H, sun: s.sun, drop: s.drop || 0, hills: hills, house: house, shop: shop, fence: fence, spills: spills, blades: blades,
+    return { W: s.W, H: s.H, shade: s.shade || s.H, ground: s.ground, upto: s.upto, sun: s.sun, drop: s.drop || 0, hills: hills, house: house, shop: shop, fence: fence, spills: spills, blades: blades,
       deep: s.deep || 0, trails: (s.trails || []).map(function (q) { return { i: q[0], d: new Path2D(trail(q[1])) }; }), clouds: s.clouds || [], mist: s.mist || [[], [], []], stars: stars, front: s.front };
   }
 
@@ -185,7 +185,7 @@
   }
 
   function draw(c, Z, o) {
-    var Cl = palette(o.eve), W = Z.W, H = Z.H, still = !!o.still, t = still ? 3 : o.time;
+    var Cl = palette(o.eve), W = Z.W, H = Z.H, y0 = o.y0 || 0, still = !!o.still, t = still ? 3 : o.time;
     if (Z.deep) Cl.zen = blend(Cl.zen, N.zen, Z.deep);
     if (Z.front) { var fk = o.eve <= 1 ? smooth(o.eve) : 1, fn = o.eve > 1 ? smooth(o.eve - 1) : 0; Cl.hills[3] = [0, 1].map(function (j) { var a = blend(Z.front.light[j], Z.front.dark[j], fk); return fn ? blend(a, Z.front.night[j], fn) : a; }); }
     var sx = Z.sun[0], sy = Z.sun[1] + Z.drop * clamp(o.sink || 0, 0, 1.2), sr = Z.sun[2];
@@ -196,12 +196,12 @@
     var breath = still ? .5 : .5 + .5 * wave(t, 6), slow = still ? .5 : .5 + .5 * wave(t, 12, .3), lift = Math.max(calm, flare);
     var horizon = Z.hills[0].top, lit = clamp(o.eve - .6, 0, 1.4);
     // 1 sky: the app's three stops over the land, a deeper zenith above them (Passionfroot's dark top)
-    var g = c.createLinearGradient(0, 0, 0, horizon + 40);
-    g.addColorStop(0, Cl.zen); g.addColorStop(clamp(1 - 158 / (horizon + 40)), Cl.sky[0]); g.addColorStop(clamp(1 - 79 / (horizon + 40)), Cl.sky[1]); g.addColorStop(1, Cl.sky[2]);
-    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    var g = c.createLinearGradient(0, y0, 0, horizon + 40), tall = horizon + 40 - y0;
+    g.addColorStop(0, Cl.zen); g.addColorStop(clamp(1 - 158 / tall), Cl.sky[0]); g.addColorStop(clamp(1 - 79 / tall), Cl.sky[1]); g.addColorStop(1, Cl.sky[2]);
+    c.fillStyle = g; c.fillRect(0, y0, W, H - y0);
     // stars, once the evening is late
     var sa = Cl.star * smooth((o.eve - 1.15) / .6);
-    if (sa > .01) Z.stars.forEach(function (s) { var tw = still ? 1 : .75 + .25 * wave(t, 4 + s[3] * 5, s[3]); c.fillStyle = rgba('#FFF4E4', sa * tw * (.5 + .5 * s[3])); c.beginPath(); c.arc(s[0], s[1], s[2] * .5, 0, TAU); c.fill(); });
+    if (sa > .01) Z.stars.forEach(function (s) { var tw = still ? 1 : .75 + .25 * wave(t, 4 + s[3] * 5, s[3]); c.fillStyle = rgba('#FFF4E4', sa * tw * (.5 + .5 * s[3])); c.beginPath(); c.arc(s[0], y0 + s[1] * (1 - y0 / horizon), s[2] * .5, 0, TAU); c.fill(); });
     var sunUp = clamp(1 - (sy - sr - Z.hills[1].at(sx)) / (sr * 2.2));
     blob(c, sx, sy + sr * .5, sr * (5.2 + .5 * slow), sr * (2.6 + .3 * slow), Cl.glow, (Cl.sky2 + .1 * slow + .22 * lift) * mix(.45, 1, sunUp));
     for (var k = 0; k < 3; k++) { var hp = (t / 12 + k / 3) % 1; c.fillStyle = rgba(Cl.glow, Cl.halo * Math.pow(Math.sin(hp * Math.PI), 2) * sunUp); c.beginPath(); c.arc(sx, sy, sr + 6 + 62 * hp + 12 * flare, 0, TAU); c.fill(); }
@@ -214,7 +214,7 @@
       if (Z.shop && Z.shop.i === i) paint(c, Z.shop.items, Cl, Z.shop.far, lit);
       if (Z.house && Z.house.i === i) { smoke(c, t, Cl, Z.house.chimney); paint(c, Z.house.items, Cl, 0, lit); }
       if (i === 3 && Z.blades.length) grass(c, r, t, still, Cl, Z.blades);
-      g = c.createLinearGradient(0, r.top, 0, i === 3 ? H : r.top + 62); g.addColorStop(0, ab[0]); g.addColorStop(1, ab[1]); c.fillStyle = g; c.fill(r.body);
+      g = c.createLinearGradient(0, r.top, 0, i === 3 ? Z.shade : r.top + 62); g.addColorStop(0, ab[0]); g.addColorStop(1, ab[1]); c.fillStyle = g; c.fill(r.body);
       c.save(); c.clip(r.body);
       blob(c, sx, r.at(sx) - 4, 120 + 40 * near, 46, Cl.rim, mix(o.eve >= 1 ? .34 : .4, .1, near) * (1 + .25 * breath + 1.1 * lift) * mix(.35, 1, sunUp));
       g = c.createLinearGradient(sx - 150, 0, sx + 150, 0); [[0, 0], [.3, .35], [.5, 1], [.7, .35], [1, 0]].forEach(function (q) { g.addColorStop(q[0], rgba(Cl.rim, q[1] * mix(.7, .28, near) * (1 + .2 * breath + .6 * lift) * mix(.3, 1, sunUp))); });
@@ -238,19 +238,22 @@
   }
 
   // ---- Mount: one canvas and its scenes (one per shape); the scene whose aspect is nearest the canvas's is drawn,
-  //      cover-fit and anchored at its foot. Runs at most 30 frames a second and only while on screen; with Reduce
+  //      cover-fit and anchored at its foot. With `ground` (where a panel starts, in CSS px) the scene hangs from that
+  //      edge instead: what stands on its `ground` keeps 24 px to the panel at every width and panel height. Runs at most 30 frames a second and only while on screen; with Reduce
   //      Motion it paints still frames (the app's `still`), and moves only through cross-fades.
   var reduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
   function mount(canvas, opts) {
     var scenes = opts.scenes.map(build), Z = scenes[0], state = { eve: opts.eve || 0, sink: opts.sink || 0, taps: [] };
-    var ctx = canvas.getContext('2d'), scale = 1, offX = 0, offY = 0, visible = false, raf = 0, last = -1e9, t0 = performance.now(), anim = null, cssW = 0, cssH = 0;
+    var ctx = canvas.getContext('2d'), scale = 1, offX = 0, offY = 0, y0 = 0, visible = false, raf = 0, last = -1e9, t0 = performance.now(), anim = null, cssW = 0, cssH = 0;
     function fit() {
       var rect = canvas.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, opts.dpr || 1.5), a = rect.width / Math.max(rect.height, 1);
       if (!rect.width || !rect.height) return;
       Z = scenes.reduce(function (best, z) { return Math.abs(Math.log(a * z.H / z.W)) < Math.abs(Math.log(a * best.H / best.W)) ? z : best; }, scenes[0]);
+      if (opts.ground) Z = scenes.filter(function (z) { return !z.upto || rect.width <= z.upto; }).pop();
       cssW = rect.width; cssH = rect.height;
       canvas.width = Math.round(rect.width * dpr); canvas.height = Math.round(rect.height * dpr);
-      scale = Math.max(rect.width / Z.W, rect.height / Z.H); offX = (rect.width - Z.W * scale) / 2; offY = rect.height - Z.H * scale;
+      scale = Math.max(rect.width / Z.W, rect.height / Z.H); offX = (rect.width - Z.W * scale) / 2; offY = rect.height - Z.H * scale; y0 = 0;
+      if (opts.ground) { scale = rect.width / Z.W; offX = 0; offY = opts.ground() - 24 - Z.ground * scale; y0 = Math.min(0, -offY / scale); }
       if (opts.focusX !== undefined) offX = clamp(rect.width / 2 - opts.focusX * Z.W * scale, rect.width - Z.W * scale, 0);
       ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * offX, dpr * offY);
       frame(performance.now());
@@ -259,7 +262,7 @@
     function frame(now) {
       if (anim) { var k = clamp((now - anim.start) / anim.dur), e = anim.ease(k); state.eve = mix(anim.from.eve, anim.to.eve, e); state.sink = mix(anim.from.sink, anim.to.sink, e); if (k >= 1) anim = null; }
       ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.restore();
-      draw(ctx, Z, { eve: state.eve, sink: state.sink, time: (now - t0) / 1000, now: now / 1000, taps: state.taps, still: reduce.matches || !!opts.still });
+      draw(ctx, Z, { y0: y0, eve: state.eve, sink: state.sink, time: (now - t0) / 1000, now: now / 1000, taps: state.taps, still: reduce.matches || !!opts.still });
     }
     function loop(now) {
       raf = 0; if (!visible) return;

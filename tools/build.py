@@ -36,7 +36,7 @@ CLOSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.
 MORE = '<svg class="more" viewBox="0 0 8 14" aria-hidden="true"><path d="M1.5 1.5L7 7l-5.500 5.500"/></svg>'
 TICK = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3.4 3.4L15.2 6.8"/></svg>'
 AGAIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.8 4.2v4.4h-4.4"/></svg>'
-CAMERA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2.3l1.4-2h5.6l1.4 2h2.3A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.8" r="3.4"/></svg>'
+SCAN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5V6a2 2 0 0 1 2-2h2.5M15.5 4H18a2 2 0 0 1 2 2v2.5M20 15.5V18a2 2 0 0 1-2 2h-2.5M8.5 20H6a2 2 0 0 1-2-2v-2.5M4 12h16"/></svg>'
 
 # The card's hills (the app's DuskHills): the far one plum at 55 %, the near one the deepest plum.
 HILLS = ('<svg class="hills" viewBox="0 0 380 60" preserveAspectRatio="none" aria-hidden="true">'
@@ -71,20 +71,22 @@ def mark(kind):
     return f'<svg viewBox="0 0 40 40" aria-hidden="true">{body}</svg>'
 
 
-def slip():
-    """A receipt from the till (MealPlan ScenePen.slip): a torn top edge, the shop's bar, five lines of print (one per
-    row of the check beside it, so the scan reads each line into its row), the total."""
+def slip(L):
+    """A receipt from the till (MealPlan ScenePen.slip): a torn top edge, the shop's awning, the five lines the check
+    beside it is read from, the total."""
     w, h, x, y = 180, 300, 0, 0
     teeth = round(w / 9); half = w / teeth / 2
     edge = f"M{x} {y + 5}" + f"l{half:.3f} -5l{half:.3f} 5" * teeth + f"V{h}H{x}Z"
-    rows = "".join(
-        f'<g class="ln" data-y="{52 + 34 * i}"><rect x="{0.13 * w:.1f}" y="{52 + 34 * i}" width="{[0.44, 0.56, 0.36, 0.5, 0.4][i] * w:.1f}" height="5" rx="2.5"/>'
-        f'<rect x="{0.72 * w:.1f}" y="{52 + 34 * i}" width="{0.15 * w:.1f}" height="5" rx="2.5"/></g>' for i in range(5))
-    return (f'<svg viewBox="0 0 {w} {h}" aria-hidden="true"><path d="{edge}" fill="#fff"/>'
-            f'<rect x="{0.2 * w}" y="18" width="{0.6 * w}" height="7" rx="3.5" fill="#5B2A7A"/>{rows}'
-            f'<rect x="{0.13 * w:.1f}" y="232" width="{0.74 * w:.1f}" height="2" fill="#E8E5EC"/>'
-            f'<rect x="{0.13 * w:.1f}" y="248" width="{0.3 * w:.1f}" height="7" rx="3.5" fill="#5B2A7A"/>'
-            f'<rect x="{0.65 * w:.1f}" y="248" width="{0.22 * w:.1f}" height="7" rx="3.5" fill="#5B2A7A"/></svg>')
+    line = lambda y, a, b: f'<text x="16" y="{y}">{a}</text><text x="{w - 16}" y="{y}" text-anchor="end">{b}</text>'
+    rows = "".join(f'<g class="ln" data-y="{74 + 28 * i}">{line(78 + 28 * i, n, f"{s:.2f}".replace(".", L["decimal"]))}</g>'
+                   for i, (n, _, _, s) in enumerate(L["receipt"]))
+    q = 12
+    awning = f'<rect x="{w / 2 - 3.5 * q}" y="20" width="{7 * q}" height="4" fill="#C4503F"/>' + "".join(
+        f'<path d="M{w / 2 - 3.5 * q + i * q} 24h{q}v9a{q / 2} {q / 2} 0 0 1 -{q} 0Z" fill="{"#F6DCE0" if i % 2 else "#E2694F"}"/>' for i in range(7))
+    total = f'{sum(r[3] for r in L["receipt"]):.2f}'.replace(".", L["decimal"])
+    return (f'<svg viewBox="0 0 {w} {h}" aria-hidden="true"><path d="{edge}" fill="#fff"/>{awning}{rows}'
+            f'<path d="M16 208h{w - 32}" stroke="#CFC6D8" stroke-width="1.5" stroke-dasharray="4 4"/>'
+            f'<g class="ln-sum">{line(232, L["total"], total)}</g></svg>')
 
 
 def art():
@@ -282,10 +284,10 @@ def index(L):
         f'<div class="sec">{mark("produce")}<b>{L["veg"]}</b><span data-sec-left>{L["sec_left"].format(8 - len(ticked))}</span></div>'
         f'<div class="list" role="group" aria-label="{L["phone_label"].format(L["people"][who])}">'
         + "".join(row(it) for it in L["items"]) + row(L["item_cut"], live=False) + '</div></div>')
-    chips = "".join(f'<span class="chip{" ticked" if c[4] else ""}" style="--i:{i};--r:{c[3]}deg;{c[1]};{c[2]}"><span class="circle">{TICK}</span>{c[0]}</span>'
+    chips = "".join(f'<span class="chip{" ticked" if c[4] else ""}" style="--i:{i};--r:{c[3]}deg;{c[1]};{c[2]}"><svg viewBox="-22 -36 44 40"><g class="thing{" has" if c[4] else ""}"><use class="gh" href="#g-{c[5]}"/><use class="re" href="#g-{c[5]}"/></g></svg>{c[0]}<span class="circle">{TICK}</span></span>'
                     for i, c in enumerate(L["chips"]))
     cats = "".join(f'<li>{mark(k)}<b>{n}</b><span class="sum">{s}</span><span class="track"><i style="--w:{w}%"></i></span></li>' for k, n, s, w in L["cats"])
-    months = "".join(f'<span class="mo{" now" if j == 3 else ""}"><span class="bar" style="--h:{h}px"></span><span>{m}</span></span>' for j, (m, h) in enumerate(L["budget_months"]))
+    months = "".join(f'<span class="mo{" now" if j == 3 else ""}"><span class="bar" style="--h:{round(s * .2233)}px"><b>{L["money_fmt"].format(s)}</b></span><span>{m}</span></span>' for j, (m, s) in enumerate(L["budget_months"]))
     faq = "".join(f'<details><summary>{q}<i aria-hidden="true"></i></summary><p>{a}</p></details>' for q, a in L["faq"])
     return head(L, "index") + art() + f'''<main id="main">
 
@@ -297,7 +299,7 @@ def index(L):
     <p class="lead">{L["lead"]}</p>
   </div>
   <div class="stage">
-    <div class="float float-cart" aria-hidden="true"><div class="mock mini-shelf">{shelf(L, 19, ["potato", "onion", "carrot", "cucumber", "cherry"])}</div></div>
+    <div class="float float-cart" aria-hidden="true"><div class="mock mini-shelf">{shelf(L, 19, ["potato", "onion", "carrot", "cucumber", "cherry"], [t["n"] for t in ART["shelf"]["things"] if t["s"] != "home"])}</div></div>
     <div class="float float-week">{plate(L, "tab")}{week_card(L)}</div>
     <div class="float float-month" aria-hidden="true"><div class="mock dusk mini">
       <div class="m-name">{mon["name"]}</div><div class="m-sum">{mon["sum"]}</div>
@@ -320,7 +322,7 @@ def index(L):
     <div class="paper" data-rise data-sync>
       <p class="paper-line">{L["ch1_line"]}</p>
       <div class="phones mock">{phone("a", L["people"]["a"][0], "av-a")}
-        <svg class="link-arc" viewBox="0 0 180 90" preserveAspectRatio="none" aria-hidden="true"><path d="M4 80C40 6 140 6 176 80"/><circle r="5" cx="4" cy="80"/></svg>
+        <div class="link" aria-hidden="true"><svg class="wire" viewBox="0 0 100 48" preserveAspectRatio="none"><path d="M0 46Q50 -10 100 46" vector-effect="non-scaling-stroke"/></svg><svg class="cargo" viewBox="-24 -36 48 40"><use href="#g-potato"/></svg></div>
         {phone("b", L["people"]["b"][0], "av-b")}</div>
     </div>
   </div>
@@ -342,21 +344,20 @@ def index(L):
     <div class="paper" data-rise data-receipt>
       <p class="paper-line">{L["ch2_line"]}</p>
       <div class="receipt">
-        <div><div class="slip-wrap mock dusk"><div class="slip">{slip()}<span class="scan"></span></div>{HILLS}<span class="flash"></span></div>
-          <button class="shoot" type="button" data-label-again="{L["read_again"]}">{CAMERA}<span>{L["shoot"]}</span></button></div>
+        <div><div class="slip-wrap mock dusk"><div class="slip">{slip(L)}<span class="scan"></span></div>{HILLS}<span class="flash"></span></div>
+          <button class="shoot" type="button" data-label-again="{L["read_again"]}">{SCAN}<span>{L["shoot"]}</span></button></div>
         <div class="check mock"><div class="check-head">{L["check_h"]}</div>
-          <ol>{"".join(f'<li data-sum="{s}"><span class="nm">{n}<span class="meta">{q}</span></span><b>{p}</b></li>' for n, q, p, s in L["receipt"])}</ol>
-          <div class="check-foot"><span>{L["total"]}</span><b data-total-foot>{money(L, sum(r[3] for r in L["receipt"]))}</b></div></div>
+          <ol>{"".join(f'<li data-sum="{s}"><span class="nm">{n}<span class="meta">{q}</span></span><b>{p}</b></li>' for n, q, p, s in L["receipt"])}<li class="sum"><span class="nm">{L["total"]}</span><b data-total-foot>{money(L, sum(r[3] for r in L["receipt"]))}</b></li></ol></div>
         <p class="sr" aria-live="polite" data-read data-said="{L["said_read"]}"></p>
       </div>
     </div>
   </div>
   <div class="cols even">
     <div class="col" data-rise><h3 class="h3">{L["ch2_c1_h"]}</h3>
-      <div class="card mock budget"><div class="mini-head"><span>{L["budget_h"]}</span><span>{L["budget_v"]}</span></div>
-        <div class="months" style="--b:{L["budget_px"]}px">{months}<span class="line"><span>{L["budget_mark"]}</span></span></div></div></div>
+      <div class="card mock budget"><div class="mini-head"><b>{L["budget_v"]}</b><span class="key">{L["budget_mark"]}</span></div>
+        <div class="months" style="--b:{round(421 * .2233)}px">{months}<span class="line"></span></div></div></div>
     <div class="col" data-rise><h3 class="h3">{L["ch2_c2_h"]}</h3>
-      <div class="card mock"><ol class="cats">{cats}</ol></div></div>
+      <div class="card mock"><div class="mini-head"><b>{mon["name"]}</b><b>{mon["sum"]}</b></div><ol class="cats">{cats}</ol></div></div>
   </div>
 </section>
 
@@ -377,7 +378,7 @@ def index(L):
 
 <!-- ===== FAQ ===== -->
 <section class="wrap faq" aria-labelledby="faq-h">
-  <h2 class="h2" id="faq-h">{L["faq_h"]}</h2>
+  <div class="faq-side"><h2 class="h2" id="faq-h">{L["faq_h"]}</h2><a href="{L["home"]}support.html">{L["faq_more"]}</a></div>
   <div>{faq}</div>
 </section>
 </main>
@@ -399,15 +400,15 @@ def doc(L, page):
 
 
 # the groceries round the closing promise: name, x, y, tilt, ticked once on view
-CHIPS_EN = [("Potatoes", "left:8%", "top:20%", -4, True), ("Mince", "left:20%", "top:38%", 3, False), ("Rice", "left:6%", "top:56%", -2, True),
-            ("Garlic", "left:18%", "top:74%", 4, False), ("Lentils", "right:8%", "top:18%", 3, True), ("Cucumbers", "right:19%", "top:36%", -3, False),
-            ("Onions", "right:6%", "top:55%", 2, True), ("Eggs", "right:18%", "top:73%", -4, False), ("Carrots", "left:31%", "top:12%", 2, False),
-            ("Cheese", "right:31%", "top:84%", -2, True)]
+CHIPS_EN = [("Potatoes", "left:7%", "top:22%", -4, True, "potato"), ("Mince", "left:17%", "top:43%", 3, False, "mince"), ("Rice", "left:5%", "top:62%", -2, True, "rice"),
+            ("Garlic", "left:20%", "top:82%", 4, False, "garlic"), ("Lentils", "right:7%", "top:20%", 3, True, "lentils"), ("Cucumbers", "right:15%", "top:42%", -3, False, "cucumber"),
+            ("Onions", "right:5%", "top:62%", 2, True, "onion"), ("Eggs", "right:19%", "top:82%", -4, False, "eggs"), ("Carrots", "left:23%", "top:3%", 2, False, "carrot"),
+            ("Cheese", "right:24%", "top:1%", -2, True, "emmental")]
 
 EN = dict(
     lang="en", locale="en_US", dir="", root="", home="", other_root="ru/", other_lang="ru", other_name="Русский",
     title_index="Weekpot: Meal Plan & Budget for iPhone", title_privacy="Privacy policy · Weekpot", title_support="Support · Weekpot",
-    desc_index="Seven home-cooked dishes for the week, one grocery list on both your phones, and the month's food money read from your own receipts, right on your iPhone.",
+    desc_index="Seven home-cooked dishes for the week, one grocery list on both your iPhones, and the month's food money read from your own receipts, right on your iPhone.",
     desc_privacy="Weekpot collects no data. Your household's week stays on your iPhone and in iCloud, open only to you and the people you invite.",
     desc_support="Help with Weekpot: write to the developer.",
     og_alt="Weekpot: your food week, sorted.", skip="Skip to content", nav_label="Main", pages_label="Pages",
@@ -415,8 +416,8 @@ EN = dict(
     badge_alt="Download on the App Store", out="Out now", soon="Coming to the App Store",
     credit="Apple, the Apple logo, App Store, iPhone and iCloud are trademarks of Apple Inc., registered in the U.S. and other countries.",
     h1="Your food week,<br>sorted.",
-    lead="Seven home-cooked dishes, one grocery list on both your phones, and the food money read from your own receipts.",
-    all_cooked="All cooked", food_until="Food until 30 December", cooked_btn="Mark as cooked", recipe="Recipe", next="Next", close="Close",
+    lead="Seven home-cooked dishes, one grocery list on both your iPhones, and the food money read from your own receipts.",
+    all_cooked="All cooked", all_bought="All bought.", food_until="Food until 30 December", cooked_btn="Mark as cooked", recipe="Recipe", next="Next", close="Close",
     again_label="Start the week again", week_label="Seven dishes in cooking order",
     said_cooked="{} cooked. Next: {}.", said_done="{} cooked. All cooked.", said_step="Step {} of {}. {}",
     lbl_fire="{}: put it on the fire", lbl_recipe="{}: recipe", lbl_cooked="{}: cooked, recipe",
@@ -460,40 +461,40 @@ EN = dict(
     left="{} of {} left", week_dates="21–27 December", in_shop="In the shop", veg="Fruit and veg", sec_left="{} left",
     month=dict(name="December", sum="€287", left="€134 left", when="lasts to the end of the month"),
     months=["Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov"], month_now_short="Dec", budget_line="budget €421",
-    statement="No grid of fixed meals.<br>One pot often lasts two&nbsp;days.",
+    statement="No meal slots to fill.<br>One pot often lasts two&nbsp;days.",
     ch1_h="One week,<br>two phones.",
-    ch1_line="A tick in the shop shows on both phones.",
+    ch1_line="Tick it in the shop, see it at home.",
     proof=dict(id="lentil_soup", name="Lentil soup", meals="3 meals each"),
     people=dict(a="Anna", b="Max"), phone_label="{}'s list",
     items=[dict(k="potato", name="Potatoes", amount="1 kg"), dict(k="onion", name="Onions", amount="500 g"),
            dict(k="carrot", name="Carrots", amount="500 g", ticked=True), dict(k="cucumber", name="Cucumbers", amount="1 pc")],
     item_cut=dict(name="Cherry tomatoes", amount="250 g"),
-    ch1_c1_h="One shared list.",
+    ch1_c1_h="A list from your dishes.",
     from_items=[dict(k="onion", name="Onions", amount="500 g",
                      steps=["Bolognese", "Bolognese, chicken with lentils", "Bolognese, chicken with lentils, lentil soup"]),
                 dict(k="chicken", name="Chicken breast", amount="1.1 kg", steps=["Chicken with lentils", "Chicken with lentils, chicken in soy sauce"])],
-    ch1_c2_h="Only who you invite.",
+    ch1_c2_h="Only people you invite.",
     who=[("Anna", "owner", "av-a"), ("Max", "in the family", "av-b")], invite="Invite",
     ch2_h="The month's<br>food money.",
-    ch2_line="Weekpot reads a receipt photo on your iPhone.",
-    shoot="Photograph a receipt", read_again="Read it again", check_h="Check the receipt", total="Total", said_read="Receipt read: 5 items, total {}.",
-    receipt=[("Chicken fillet", "2 × 650 g", "€12.28", 12.28), ("Milk", "2 × 1 L", "€2.74", 2.74), ("Hake fillet", "1 kg", "€6.13", 6.13),
+    ch2_line="Weekpot reads receipts on your iPhone.",
+    shoot="Read the receipt", read_again="Read it again", check_h="Check the receipt", total="Total", said_read="Receipt read: 5 items, total {}.",
+    receipt=[("Chicken breast", "2 × 650 g", "€12.28", 12.28), ("Milk", "2 × 1 L", "€2.74", 2.74), ("Hake fillet", "1 kg", "€6.13", 6.13),
              ("Bananas", "1 kg", "€1.45", 1.45), ("Turkey mince", "400 g", "€2.89", 2.89)],
     total_fmt="€{}", decimal=".",
     ch2_c1_h="A budget you set.",
-    budget_h="Weekly budget", budget_v="€95", budget_mark="€421 a month", budget_px=94,
-    budget_months=[("Sep", 79), ("Oct", 106), ("Nov", 84), ("Dec", 64)],
+    budget_v="€95 a week", budget_mark="€421 a month", money_fmt="€{}",
+    budget_months=[("Sep", 354), ("Oct", 475), ("Nov", 376), ("Dec", 287)],
     ch2_c2_h="Where it went.",
     cats=[("meat", "Meat and fish", "€96.40", 100), ("sweets", "Sweets and snacks", "€58.10", 60), ("produce", "Fruit and veg", "€54.30", 56),
           ("dairy", "Dairy and eggs", "€49.80", 52), ("ready", "Ready meals and frozen", "€28.20", 29)],
     private="No account, no ads,<br>no tracking, no&nbsp;AI&nbsp;service.",
     close_h="Cook at home.", close_p="Shop from one list, and know where the food money goes.",
     chips=CHIPS_EN,
-    faq_h="Good to know.",
-    faq=[("Is there an account to make?", "No. There is nothing to sign up for: your week stays on your iPhone and in iCloud."),
-         ("Breakfast, lunch or dinner?", "Any dish works for any of them. There is no grid of fixed meals: one pot often lasts two days."),
-         ("Does it plan sweets?", "No. Weekpot does not plan or suggest them. Want some? Buy them."),
-         ("What are the drawings?", "Your dishes, your list and your month, shown as animated scenes. The hills on this page come from the app: tap them."),
+    faq_h="Good to know.", faq_more="Something else? Write to me.",
+    faq=[("Who picks the dishes?", "Weekpot puts seven together for the week. Not in the mood for one? Replace it or remove it, and the list follows."),
+         ("Breakfast, lunch or dinner?", "Any dish works for any of them, and the basics for breakfast are on the list too."),
+         ("Do I need an account?", "No. Your week stays on your iPhone and in iCloud. To share it, you both need to be signed in to iCloud."),
+         ("Is there a subscription?", "No. You buy Weekpot once, for iPhone. There is nothing to buy inside the app."),
          ("What is the camera for?", "Only for photos of receipts. They are read on your iPhone with Apple's on-device text recognition; Weekpot keeps what it read: the shop, the date, the items and their sums, not the photo.")],
     privacy_h="Privacy policy.", support_h="Support.",
 )
@@ -503,7 +504,7 @@ EN["privacy_body"] = f'''<p class="when">Effective 22 December 2026</p>
 <h2>Who makes Weekpot</h2>
 <p>Weekpot is made by Nikita Storchai, an individual developer. Questions about this policy: <a href="mailto:{MAIL}">{MAIL}</a>.</p>
 <h2>What the developer collects</h2>
-<p>Nothing. The developer does not receive your dishes, your list, your receipts, your budget or anything else you enter, and cannot see them.</p>
+<p>Nothing from the app. The developer does not receive your dishes, your list, your receipts, your budget or anything else you enter, and cannot see them. If you write an email, the developer sees your address and your message.</p>
 <h2>Where your data lives</h2>
 <p>Everything you enter is kept on your iPhone. When you are signed in to iCloud, it is kept there too, with Apple's CloudKit, so it reaches your other iPhone and the people you share it with:</p>
 <ul><li>your household is stored in your private iCloud database;</li>
@@ -522,7 +523,7 @@ EN["privacy_body"] = f'''<p class="when">Effective 22 December 2026</p>
 EN["support_body"] = f'''<div class="mailbox"><b>{MAIL}</b><a class="button" href="mailto:{MAIL}?subject=Weekpot">Write an email</a></div>
 <p>Questions, ideas or something that does not work: write, and I will answer. A screenshot helps.</p>
 <h2>Sharing the week</h2>
-<p>In Settings, open Sharing and invite the other person. Both of you need to be signed in to iCloud. If an invite does not open, check the iCloud sign-in in the Settings app and open the link again.</p>
+<p>In Weekpot's settings, open Sharing and invite the other person. Both of you need to be signed in to iCloud. If an invite does not open, check the iCloud sign-in in the Settings app and open the link again.</p>
 <h2>Reading a receipt</h2>
 <p>On Summary, tap Add a purchase and photograph the receipt. Check the items before you save: a long or creased receipt may need a fix.</p>
 <h2>Your data</h2>
@@ -531,16 +532,16 @@ EN["support_body"] = f'''<div class="mailbox"><b>{MAIL}</b><a class="button" hre
 RU = dict(
     lang="ru", locale="ru_RU", dir="ru/", root="../", home="", other_root="../", other_lang="en", other_name="English",
     title_index="Weekpot: меню на неделю и бюджет для iPhone", title_privacy="Конфиденциальность · Weekpot", title_support="Поддержка · Weekpot",
-    desc_index="Семь домашних блюд на неделю, один список покупок на двух телефонах и деньги на еду за месяц по твоим же чекам, прямо на iPhone.",
+    desc_index="Семь домашних блюд на неделю, один список покупок на двух iPhone и траты на еду за месяц по твоим чекам.",
     desc_privacy="Weekpot не собирает данные. Неделя твоей семьи остаётся на iPhone и в iCloud, её видишь только ты и те, кого ты пригласишь.",
     desc_support="Помощь с Weekpot: напиши разработчику.",
-    og_alt="Weekpot: неделя еды уже собрана.", skip="К содержимому", nav_label="Главное", pages_label="Страницы",
+    og_alt="Weekpot: меню на неделю готово.", skip="К содержимому", nav_label="Главное", pages_label="Страницы",
     privacy="Конфиденциальность", support="Поддержка",
     badge_alt="Download on the App Store", out="Уже вышел", soon="Скоро в App Store",
     credit="Apple, логотип Apple, App Store, iPhone и iCloud являются товарными знаками Apple Inc., зарегистрированными в США и других странах.",
-    h1="Неделя еды<br>уже собрана.",
-    lead="Семь домашних блюд, один список покупок на двух телефонах и деньги на еду по твоим же чекам.",
-    all_cooked="Всё приготовлено", food_until="Еды до 30 декабря", cooked_btn="Отметить приготовленным", recipe="Рецепт", next="Дальше", close="Закрыть",
+    h1="Меню на неделю<br>готово.",
+    lead="Семь домашних блюд, один список покупок на&nbsp;двух iPhone и траты на&nbsp;еду по&nbsp;твоим чекам.",
+    all_cooked="Всё приготовлено", all_bought="Всё куплено.", food_until="Еды до 30 декабря", cooked_btn="Отметить приготовленным", recipe="Рецепт", next="Дальше", close="Закрыть",
     again_label="Начать неделю заново", week_label="Семь блюд в порядке готовки",
     said_cooked="{}: готово. Дальше: {}.", said_done="{}: готово. Всё приготовлено.", said_step="Шаг {} из {}. {}",
     lbl_fire="{}: поставить на огонь", lbl_recipe="{}: рецепт", lbl_cooked="{}: приготовлено, рецепт",
@@ -583,40 +584,40 @@ RU = dict(
     left="Осталось {} из {}", week_dates="21–27 декабря", in_shop="В магазине", veg="Овощи и фрукты", sec_left="осталось {}",
     month=dict(name="Декабрь", sum="287 €", left="Осталось 134 €", when="хватит до конца месяца"),
     months=["мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя"], month_now_short="дек", budget_line="бюджет 421 €",
-    statement="Без сетки «завтрак, обед, ужин».<br>Кастрюли часто хватает на два&nbsp;дня.",
+    statement="Не расписывай каждый&nbsp;ужин.<br>Кастрюли часто хватает на два&nbsp;дня.",
     ch1_h="Одна неделя<br>на два телефона.",
-    ch1_line="Отметка в магазине видна на обоих телефонах.",
+    ch1_line="Отметишь в магазине, видно и дома.",
     proof=dict(id="lentil_soup", name="Чечевичный суп", meals="3 раза на каждого"),
     people=dict(a="Аня", b="Макс"), phone_label="Список: {}",
     items=[dict(k="potato", name="Картофель", amount="1 кг"), dict(k="onion", name="Лук", amount="500 г"),
            dict(k="carrot", name="Морковь", amount="500 г", ticked=True), dict(k="cucumber", name="Огурцы", amount="1 шт.")],
     item_cut=dict(name="Черри", amount="250 г"),
-    ch1_c1_h="Один список.",
+    ch1_c1_h="Список из твоих блюд.",
     from_items=[dict(k="onion", name="Лук", amount="500 г",
                      steps=["Болоньезе", "Болоньезе, курица с чечевицей", "Болоньезе, курица с чечевицей, чечевичный суп"]),
                 dict(k="chicken", name="Куриное филе", amount="1,1 кг", steps=["Курица с чечевицей", "Курица с чечевицей, курица в соевом соусе"])],
     ch1_c2_h="Только для своих.",
     who=[("Аня", "владелец", "av-a"), ("Макс", "в семье", "av-b")], invite="Пригласить",
-    ch2_h="Деньги на еду<br>за месяц.",
-    ch2_line="Weekpot читает фото чека прямо на iPhone.",
-    shoot="Сфотографировать чек", read_again="Прочитать ещё раз", check_h="Проверь чек", total="Итого", said_read="Чек прочитан: 5 покупок, итого {}.",
+    ch2_h="Траты на еду<br>за месяц.",
+    ch2_line="Weekpot читает чеки прямо на&nbsp;iPhone.",
+    shoot="Прочитать чек", read_again="Прочитать ещё раз", check_h="Проверь чек", total="Итого", said_read="Чек прочитан: 5 покупок, итого {}.",
     receipt=[("Куриное филе", "2 × 650 г", "12,28 €", 12.28), ("Молоко", "2 × 1 л", "2,74 €", 2.74), ("Филе хека", "1 кг", "6,13 €", 6.13),
              ("Бананы", "1 кг", "1,45 €", 1.45), ("Фарш индейки", "400 г", "2,89 €", 2.89)],
     total_fmt="{} €", decimal=",",
-    ch2_c1_h="Бюджет ставишь ты.",
-    budget_h="Бюджет на неделю", budget_v="95 €", budget_mark="421 € в месяц", budget_px=94,
-    budget_months=[("сен", 79), ("окт", 106), ("ноя", 84), ("дек", 64)],
+    ch2_c1_h="Бюджет задаёшь ты.",
+    budget_v="95 € в неделю", budget_mark="421 € в месяц", money_fmt="{} €",
+    budget_months=[("сен", 354), ("окт", 475), ("ноя", 376), ("дек", 287)],
     ch2_c2_h="Куда ушло.",
     cats=[("meat", "Мясо и рыба", "96,40 €", 100), ("sweets", "Сладкое и снеки", "58,10 €", 60), ("produce", "Овощи и фрукты", "54,30 €", 56),
           ("dairy", "Молочное и яйца", "49,80 €", 52), ("ready", "Готовое и заморозка", "28,20 €", 29)],
     private="Без аккаунта и рекламы,<br>без слежки и ИИ-сервисов.",
     close_h="Готовь дома.", close_p="Покупай по одному списку и знай, куда уходят деньги на еду.",
     chips=[(n,) + c[1:] for n, c in zip(["Картофель", "Фарш", "Рис", "Чеснок", "Чечевица", "Огурцы", "Лук", "Яйца", "Морковь", "Сыр"], CHIPS_EN)],
-    faq_h="Полезно знать.",
-    faq=[("Нужен ли аккаунт?", "Нет. Регистрироваться негде: неделя хранится на твоём iPhone и в iCloud."),
-         ("Завтрак, обед или ужин?", "Любое блюдо годится в любое время. Сетки приёмов пищи нет: одной кастрюли часто хватает на два дня."),
-         ("А сладкое?", "Weekpot не планирует и не предлагает сладости. Захочется? Купи."),
-         ("Что за рисунки?", "Это твои блюда, список и месяц: приложение показывает их живыми сценами. Холмы на этой странице взяты из него: нажми на них."),
+    faq_h="Полезно знать.", faq_more="Другой вопрос? Напиши мне.",
+    faq=[("Кто выбирает блюда?", "Weekpot собирает семь блюд на неделю. Какого-то не хочется? Замени его или убери, и список изменится сам."),
+         ("Завтрак, обед или ужин?", "Любое блюдо годится в любое время, а основное для завтрака тоже есть в списке."),
+         ("Нужен ли аккаунт?", "Нет. Неделя хранится на твоём iPhone и в iCloud. Чтобы делиться ею, iCloud нужен обоим."),
+         ("Есть ли подписка?", "Нет. Weekpot покупается один раз, для iPhone. Внутри приложения покупок нет."),
          ("Зачем приложению камера?", "Только чтобы фотографировать чеки. Они распознаются на самом iPhone встроенным распознаванием текста Apple; Weekpot сохраняет прочитанное: магазин, дату, покупки и суммы, а не само фото.")],
     privacy_h="Конфиденциальность.", support_h="Поддержка.",
 )
@@ -626,7 +627,7 @@ RU["privacy_body"] = f'''<p class="when">Действует с 22 декабря
 <h2>Кто делает Weekpot</h2>
 <p>Weekpot делает Никита Сторчай, независимый разработчик. Вопросы об этой политике: <a href="mailto:{MAIL}">{MAIL}</a>.</p>
 <h2>Что получает разработчик</h2>
-<p>Ничего. Разработчик не получает твои блюда, список, чеки, бюджет и всё остальное, что ты вводишь, и не может их увидеть.</p>
+<p>Из приложения ничего. Разработчик не получает твои блюда, список, чеки, бюджет и всё остальное, что ты вводишь, и не может их увидеть. Если напишешь письмо, разработчик увидит твой адрес и текст письма.</p>
 <h2>Где хранятся данные</h2>
 <p>Всё, что ты вводишь, хранится на твоём iPhone. Если на iPhone включён iCloud, данные хранятся и там, через Apple CloudKit, чтобы быть на другом твоём iPhone и у тех, с кем ты ими делишься:</p>
 <ul><li>данные семьи хранятся в твоей личной базе iCloud;</li>
@@ -645,7 +646,7 @@ RU["privacy_body"] = f'''<p class="when">Действует с 22 декабря
 RU["support_body"] = f'''<div class="mailbox"><b>{MAIL}</b><a class="button" href="mailto:{MAIL}?subject=Weekpot">Написать письмо</a></div>
 <p>Вопрос, идея или что-то не работает: напиши, я отвечу. Скриншот очень помогает.</p>
 <h2>Общая неделя</h2>
-<p>В Настройках открой «Общий доступ» и пригласи второго человека. Оба должны войти в iCloud. Если приглашение не открывается, проверь вход в iCloud в приложении «Настройки» и открой ссылку ещё раз.</p>
+<p>В настройках Weekpot открой «Общий доступ» и пригласи второго человека. Оба должны войти в iCloud. Если приглашение не открывается, проверь вход в iCloud в приложении «Настройки» и открой ссылку ещё раз.</p>
 <h2>Чтение чека</h2>
 <p>В Итогах нажми «Добавить покупку» и сфотографируй чек. Проверь покупки перед сохранением: длинный или мятый чек иногда нужно поправить.</p>
 <h2>Твои данные</h2>
@@ -657,7 +658,7 @@ RAW = {"total_fmt", "decimal", "lang", "locale", "dir", "root", "home", "other_r
 
 def glue(v):
     if isinstance(v, str):
-        return re.sub(r'(?<![^\s>«(])([АВИКСУОЯавиксуоя]) ', r'\1&nbsp;', v)
+        return re.sub(r'(?<![^\s>«(])([АВИКСУОЯавиксуоя]|[Ии]з|[Нн]а|[Нн]е|[Дд]о|[Зз]а|[Оо]т|[Пп]о|[Вв]о|[Сс]о) ', r'\1&nbsp;', v)
     if isinstance(v, list):
         return [glue(x) for x in v]
     if isinstance(v, tuple):
@@ -692,7 +693,7 @@ def data_script(L):
     def plain(v):
         return html.unescape(v) if isinstance(v, str) else [plain(x) for x in v]
     strong = lambda t: re.sub(r"(\d+(?:[–.,]\d+)?) (минут[аыу]?|minutes?|°C|л|L|ml)(?![а-яёa-z])", "<b>\\1\u00a0\\2</b>", plain(t))
-    d = {k: plain(L[k]) for k in ("said_cooked", "said_done", "said_step", "all_cooked", "food_until", "cooked_btn", "next", "close", "lbl_fire", "lbl_recipe", "lbl_cooked", "left", "sec_left", "total_fmt", "decimal")}
+    d = {k: plain(L[k]) for k in ("said_cooked", "said_done", "said_step", "all_cooked", "food_until", "cooked_btn", "next", "close", "lbl_fire", "lbl_recipe", "lbl_cooked", "left", "all_bought", "sec_left", "total_fmt", "decimal")}
     d["cooked"] = [COOKED]
     d["week"] = [dict(id=x["id"], name=plain(x["name"]), sub=plain(f'{x["side"]}, {x["min"]}'), meals=x["meals"], bowl=ART["dishes"][x["id"]]["bowl"],
                       box=ART["dishes"][x["id"]]["bowlBox"], steps=[strong(t) for t in x["steps"]]) for x in L["dishes"]]
