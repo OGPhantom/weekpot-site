@@ -84,7 +84,6 @@ ol, ul { padding: 0; list-style: none; }
 .nav a { position: relative; display: inline-flex; align-items: center; height: 44px; margin: 0 -8px; padding: 0 8px; border-radius: 10px; text-decoration: none; font: 500 16px/1 var(--display); }
 .nav .brand { font: 600 24px/1 var(--display); letter-spacing: -.02em; }
 .nav .page + .page { margin-left: 16px; }
-.nav .other { margin-left: 32px; }
 .nav a::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: 9px; height: 2px; border-radius: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform 200ms var(--hover); }
 .nav a:hover::after { transform: none; }
 .nav a:active { opacity: .75; }
@@ -191,7 +190,7 @@ ol, ul { padding: 0; list-style: none; }
 .wact { position: absolute; z-index: 2; left: calc(14 * var(--u)); right: calc(14 * var(--u)); top: calc(366 * var(--u)); display: flex; gap: 8px; }
 .wact button { height: max(44px, calc(52 * var(--u))); border: 0; border-radius: 9999px; font: 600 max(14.5px, calc(16.5 * var(--u)))/1 var(--display); white-space: nowrap; cursor: pointer; transition: transform 200ms var(--hover), background-color 200ms var(--hover); }
 .wcook, .again { flex: 1; padding: 0; background: #fff; color: #4A1F66; }
-[lang="ru"] .wcook { font-size: max(14px, calc(15.5 * var(--u))); letter-spacing: -.01em; }
+:is([lang="ru"], [lang="uk"], [lang="de"]) .wcook { font-size: max(14px, calc(15.5 * var(--u))); letter-spacing: -.01em; }
 .wrecipe { padding: 0 calc(18 * var(--u)); background: rgba(255, 255, 255, .16); color: #fff; }
 .wact button:hover { transform: translateY(-2px); }
 .wcook:hover, .again:hover { background: #EFE6F8; }

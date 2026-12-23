@@ -1,5 +1,6 @@
-"""Builds the six pages of the Weekpot site from one place, so English and Russian never drift apart:
-index.html, privacy.html, support.html and ru/ with the same three. Texts are the store page's facts
+"""Builds the twelve pages of the Weekpot site from one place, so its four languages never drift apart:
+index.html, privacy.html, support.html in English and ru/, uk/, de/ with the same three. Which one a visitor sees is the
+browser's language (LANG_PICK); there is no language link. Texts are the store page's facts
 (MealPlan/docs/store-page/en-US.md, ru.md); sample data only, no shop or brand names, no prices of the app.
 
     python3 -I tools/build.py        # writes the pages and stamps ?v=<hash> on the CSS and JS
@@ -159,29 +160,31 @@ def plate(L, where):
             f'<a class="plate-out" href="{STORE}"><img src="{L["root"]}img/download-badge.svg" alt="{L["badge_alt"]}" width="117" height="40">{L["out"]}</a></div>')
 
 
+# Every page sends the visitor to the first of the browser's languages the site has, English when it has none, so a link
+# to any page works for everyone. ?lang=de shows a language on purpose; crawlers read each page where it is.
+LANG_PICK = ("<script>(function(){try{var d={en:'',ru:'ru/',uk:'uk/',de:'de/'},n=navigator,q=/[?&]lang=(\\w\\w)/.exec(location.search),w=q&&q[1] in d?q[1]:'';"
+             "if(!w){if(/bot|crawl|spider|preview|facebookexternalhit/i.test(n.userAgent))return;"
+             "w=(n.languages&&n.languages.length?[].slice.call(n.languages):[n.language||'']).map(function(l){return l.toLowerCase().split('-')[0]}).filter(function(l){return l in d})[0]||'en'}"
+             "if(w!=='%s')location.replace('%s'+d[w]+'%s'+location.search+location.hash)}catch(e){}})();</script>\n")
+
+
 def head(L, page):
     title = L[f"title_{page}"]
     desc = L[f"desc_{page}"]
     file = "" if page == "index" else f"{page}.html"
     url = SITE + L["dir"] + file
-    alt_en, alt_ru = SITE + file, SITE + "ru/" + file
     og = f'{SITE}img/og-{L["lang"]}.png'
-    pick = ""
-    if page == "index" and L["lang"] == "en":
-        # the first visit picks Russian for a Russian-language browser; a choice made with the language link is kept
-        pick = ("<script>(function(){try{if(!localStorage.getItem('weekpot-lang')&&/^ru\\b/i.test((navigator.languages&&navigator.languages[0])||navigator.language||''))"
-                "location.replace('ru/');}catch(e){}})();</script>\n")
+    alts = "".join(f'<link rel="alternate" hreflang="{x["lang"]}" href="{SITE}{x["dir"]}{file}">\n' for x in LANGS)
+    pick = LANG_PICK % (L["lang"], L["root"], file)
     return f'''<!DOCTYPE html>
 <html lang="{L["lang"]}" data-store="soon">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+{pick}<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{title}</title>
 <meta name="description" content="{desc}">
 <link rel="canonical" href="{url}">
-<link rel="alternate" hreflang="en" href="{alt_en}">
-<link rel="alternate" hreflang="ru" href="{alt_ru}">
-<link rel="alternate" hreflang="x-default" href="{alt_en}">
+{alts}<link rel="alternate" hreflang="x-default" href="{SITE}{file}">
 <meta name="theme-color" content="#1E1638">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Weekpot">
@@ -198,13 +201,13 @@ def head(L, page):
 <link rel="apple-touch-icon" href="{L["root"]}img/apple-touch-icon.png">
 <link rel="preload" href="{L["root"]}fonts/Rubik-Variable.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="{L["root"]}assets/site.css?v={stamp("assets/site.css")}">
-{pick}</head>
+</head>
 <body>
 <a class="skip" href="#main">{L["skip"]}</a>
 <header class="nav">
   <a class="brand" href="./">Weekpot</a>
   <nav aria-label="{L["nav_label"]}">
-    <a class="page" href="{L["home"]}privacy.html">{L["privacy"]}</a><a class="page" href="{L["home"]}support.html">{L["support"]}</a><a class="other" href="{L["other_root"]}{file}" lang="{L["other_lang"]}" hreflang="{L["other_lang"]}">{L["other_name"]}</a>
+    <a class="page" href="{L["home"]}privacy.html">{L["privacy"]}</a><a class="page" href="{L["home"]}support.html">{L["support"]}</a>
   </nav>
 </header>
 '''
@@ -216,7 +219,7 @@ def foot(L, page):
   <canvas class="land" data-land="night" data-eve="2" aria-hidden="true"></canvas>
   <div class="wrap foot-top">
     <a class="brand-big" href="./"><img src="{L["root"]}img/icon-96.png" alt="" width="48" height="48">Weekpot</a>
-    <nav aria-label="{L["pages_label"]}"><a href="{L["home"]}privacy.html">{L["privacy"]}</a><a href="{L["home"]}support.html">{L["support"]}</a><a href="{L["other_root"]}{file}" lang="{L["other_lang"]}" hreflang="{L["other_lang"]}">{L["other_name"]}</a></nav>
+    <nav aria-label="{L["pages_label"]}"><a href="{L["home"]}privacy.html">{L["privacy"]}</a><a href="{L["home"]}support.html">{L["support"]}</a></nav>
   </div>
   <div class="wrap foot-legal"><span>© 2026 Nikita Storchai</span><p>{L["credit"]}</p></div>
 </footer>
@@ -429,7 +432,7 @@ CHIPS_EN = [("Potatoes", "left:7%", "top:22%", -4, True, "potato"), ("Mince", "l
             ("Cheese", "right:24%", "top:1%", -2, False, "emmental")]
 
 EN = dict(
-    lang="en", locale="en_US", dir="", root="", home="", other_root="ru/", other_lang="ru", other_name="Русский",
+    lang="en", locale="en_US", dir="", root="", home="",
     title_index="Weekpot: Meal Plan & Budget for iPhone", title_privacy="Privacy policy · Weekpot", title_support="Support · Weekpot",
     desc_index="Seven home-cooked dishes for the week, one grocery list on two iPhones, and what you spend on food each month, read from your receipts on your iPhone.",
     desc_privacy="Weekpot collects no data. Your household's week stays on your iPhone and in iCloud, open only to you and the people you invite.",
@@ -553,7 +556,7 @@ EN["support_body"] = f'''<div class="mailbox"><b>{MAIL}</b><a class="button" hre
 <p>Weekpot has no account and collects nothing: your week stays on your iPhone and in iCloud. The details are in the <a href="privacy.html">privacy policy</a>.</p>'''
 
 RU = dict(
-    lang="ru", locale="ru_RU", dir="ru/", root="../", home="", other_root="../", other_lang="en", other_name="English",
+    lang="ru", locale="ru_RU", dir="ru/", root="../", home="",
     title_index="Weekpot: меню на неделю и бюджет для iPhone", title_privacy="Конфиденциальность · Weekpot", title_support="Поддержка · Weekpot",
     desc_index="Семь домашних блюд на неделю, один список покупок на двух iPhone и траты на еду за месяц по твоим чекам.",
     desc_privacy="Weekpot не собирает данные. Неделя твоей семьи остаётся на iPhone и в iCloud, её видишь только ты и те, кого ты пригласишь.",
@@ -648,15 +651,15 @@ RU = dict(
 RU["privacy_body"] = f'''<p class="when">Действует с 22 декабря 2026 года</p>
 <div class="short">Weekpot не собирает данные. Нет аккаунта, рекламы, аналитики и слежки. Неделя твоей семьи остаётся на iPhone и в iCloud, её видишь только ты и те, кого ты пригласишь.</div>
 <h2>Кто делает Weekpot</h2>
-<p>Weekpot делает Никита Сторчай, независимый разработчик. Вопросы об этой политике: <a href="mailto:{MAIL}">{MAIL}</a>.</p>
+<p>Weekpot делает Никита Сторчай, индивидуальный разработчик. Вопросы об этой политике: <a href="mailto:{MAIL}">{MAIL}</a>.</p>
 <h2>Что получает разработчик</h2>
 <p>Из приложения он не получает ничего: ни блюд, ни списка, ни чеков, ни бюджета, ни остального, что ты вводишь. Увидеть это он тоже не может. Если напишешь письмо, разработчик увидит твой адрес и текст письма.</p>
 <h2>Где хранятся данные</h2>
-<p>Всё, что ты вводишь, хранится на твоём iPhone. Если на iPhone включён iCloud, данные хранятся и там, через Apple CloudKit, чтобы быть на другом твоём iPhone и у тех, с кем ты ими делишься:</p>
-<ul><li>данные семьи хранятся в твоей личной базе iCloud;</li>
+<p>Всё, что ты вводишь, хранится на твоём iPhone. Если выполнен вход в iCloud, данные хранятся и там, через Apple CloudKit, чтобы быть на другом твоём iPhone и у тех, с кем ты ими делишься:</p>
+<ul><li>данные семьи хранятся в твоей частной базе данных iCloud;</li>
 <li>когда ты кого-то приглашаешь, данные семьи остаются в твоём iCloud, а приглашённые видят и меняют их через общий доступ iCloud;</li>
 <li>когда ты вступаешь в чужую семью, её данные хранятся в iCloud того, кто пригласил, с копией на твоём iPhone.</li></ul>
-<p>На это хранилище распространяются условия и политика конфиденциальности iCloud от Apple. Если удалить приложение, его данные исчезнут с этого iPhone; то, что лежит в iCloud, можно удалить в приложении «Настройки», в разделе с твоим именем, iCloud.</p>
+<p>На это хранилище распространяются условия и политика конфиденциальности iCloud от Apple. Если удалить приложение, его данные исчезнут с этого iPhone; то, что лежит в твоём iCloud, можно удалить в приложении «Настройки», в разделе с твоим именем, iCloud.</p>
 <h2>Камера и фото</h2>
 <p>Weekpot использует камеру только чтобы фотографировать чеки; готовое фото чека можно выбрать и из галереи. Текст распознаётся на самом iPhone встроенным распознаванием текста Apple. Weekpot сохраняет прочитанное: магазин, дату, покупки и суммы. Само фото не хранит и никуда не отправляет.</p>
 <h2>Без аналитики и сторонних сервисов</h2>
@@ -676,22 +679,280 @@ RU["support_body"] = f'''<div class="mailbox"><b>{MAIL}</b><a class="button" hre
 <p>В Weekpot нет аккаунта, и он ничего не собирает: неделя остаётся на iPhone и в iCloud. Подробнее в <a href="privacy.html">политике конфиденциальности</a>.</p>'''
 
 
-RAW = {"total_fmt", "decimal", "lang", "locale", "dir", "root", "home", "other_root", "other_lang", "id", "k"}
+# The support pages quote the app's buttons. Version 1.0 has no Ukrainian or German and shows those phones English:
+# add the language here once the version that has it is on sale.
+APP_SPEAKS = ("en", "ru")
+BUTTONS = {l: (n if l in APP_SPEAKS else ("“Sharing”", "“Summary”", "“Add a purchase”")) for l, n in dict(
+    uk=("«Спільний доступ»", "«Підсумки»", "«Додати покупку»"), de=("„Teilen“", "„Übersicht“", "„Einkauf hinzufügen“")).items()}
+
+UK = dict(
+    lang="uk", locale="uk_UA", dir="uk/", root="../", home="",
+    title_index="Weekpot: меню на тиждень і бюджет для iPhone", title_privacy="Конфіденційність · Weekpot", title_support="Підтримка · Weekpot",
+    desc_index="Сім домашніх страв на тиждень, один список покупок на двох iPhone і місячні витрати на їжу з твоїх чеків.",
+    desc_privacy="Weekpot не збирає даних. Тиждень твоєї сім’ї лишається на iPhone і в iCloud, доступний лише тобі й тим, кого ти запросиш.",
+    desc_support="Допомога з Weekpot: напиши розробнику.",
+    og_alt="Weekpot: меню на тиждень готове.", skip="До вмісту", nav_label="Головне меню", pages_label="Сторінки",
+    privacy="Конфіденційність", support="Підтримка",
+    badge_alt="Download on the App Store", out="Уже вийшов", soon="Скоро в App Store",
+    credit="Apple, логотип Apple, App Store, iPhone та iCloud є торговельними марками Apple Inc., зареєстрованими в США та інших країнах.",
+    h1="Меню на тиждень<br>готове.",
+    lead="Сім домашніх страв, один список покупок на&nbsp;двох iPhone і витрати на&nbsp;їжу за&nbsp;твоїми чеками.",
+    all_cooked="Усе приготовано", all_bought="Усе куплено.", food_until="Їжі вистачить до 30 грудня", cooked_btn="Позначити як готове", recipe="Рецепт", next="Далі", close="Закрити",
+    again_label="Почати тиждень знову", week_label="Сім страв у порядку приготування",
+    said_cooked="{}: готово. Далі: {}.", said_done="{}: готово. Усе приготовано.", said_step="Крок {} з {}. {}",
+    lbl_fire="{}: поставити на вогонь", lbl_recipe="{}: рецепт", lbl_cooked="{}: приготовано, рецепт",
+    dishes=[
+        dict(id="bolognese", name="Болоньєзе", side="зі спагеті", min="40 хв", meals=3,
+             steps=["Цибулю, моркву й часник дрібно нарізати та обсмажити 5 хвилин.",
+                    "Додати фарш, смажити до рум’яності.",
+                    "Влити пасату, посолити, тушкувати 20 хвилин.",
+                    "Спагеті відварити й змішати із соусом."]),
+        dict(id="chicken_lentils", name="Курка із сочевицею", side="та морквою", min="30 хв", meals=3,
+             steps=["Сочевицю промити.",
+                    "Філе нарізати кубиками, обсмажити з цибулею та морквою 7 хвилин.",
+                    "Всипати сочевицю, залити 0,8 л води, посолити.",
+                    "Тушкувати під кришкою 15 хвилин, наприкінці додати часник."]),
+        dict(id="burgers", name="Домашні бургери", side="з картоплею з аерогриля", min="40 хв", meals=3,
+             steps=["Картоплю нарізати брусками, збризнути олією, аерогриль 200 °C 20 хвилин.",
+                    "З фаршу сформувати 4 котлети, посолити.",
+                    "Котлети в аерогриль 200 °C на 10 хвилин, наприкінці на кожну покласти скибочку ементалю.",
+                    "Зібрати бургери зі свіжим огірком, маринованими огірками та кетчупом."]),
+        dict(id="chicken_soy_rice", name="Курка в соєвому соусі", side="з рисом і горошком", min="30 хв", meals=3,
+             steps=["Рис відварити 15 хвилин.",
+                    "Філе нарізати смужками, обсмажити 7 хвилин.",
+                    "Додати терту моркву й горошок, смажити 3 хвилини.",
+                    "Влити соєвий соус із часником, перемішати з рисом."]),
+        dict(id="pork_soy_rice", name="Свинина в соєвому соусі", side="з рисом і кукурудзою", min="35 хв", meals=3,
+             steps=["Рис відварити 15 хвилин.",
+                    "Свинину нарізати смужками, обсмажити 8 хвилин.",
+                    "Додати терту моркву й кукурудзу, смажити 3 хвилини.",
+                    "Влити соєвий соус із часником, тушкувати 3 хвилини, подати з рисом."]),
+        dict(id="lentil_soup", name="Сочевичний суп", side="з томатами", min="35 хв", meals=3,
+             steps=["Цибулю й моркву обсмажити 5 хвилин.",
+                    "Додати сочевицю, картоплю й томати, залити 2 л води.",
+                    "Варити 20 хвилин, посолити."]),
+        dict(id="pasta_casserole", name="Макаронна запіканка", side="з яйцем і сиром", min="40 хв", meals=2,
+             steps=["Макарони відварити 8 хвилин.",
+                    "Яйця збити з молоком і сіллю.",
+                    "Макарони викласти у форму, залити яйцями, зверху чері й терту моцарелу.",
+                    "Духовка 190 °C, 25 хвилин."]),
+    ],
+    left="Лишилося {} з {}", week_dates="21–27 грудня", in_shop="У магазині", veg="Овочі та фрукти", sec_left="лишилося {}",
+    month=dict(name="Грудень", sum="287 €", left="Лишилося 134 €", when="вистачить до кінця місяця"),
+    months=["бер", "кві", "тра", "чер", "лип", "сер", "вер", "жов", "лис"], month_now_short="гру", budget_line="бюджет 421 €",
+    statement="Не розписуй кожну&nbsp;вечерю.<br>Каструлі часто вистачає на два&nbsp;дні.",
+    ch1_h="Один тиждень<br>на два телефони.",
+    ch1_line="Позначиш у магазині, вдома одразу видно.",
+    proof=dict(id="lentil_soup", name="Сочевичний суп", meals="3 порції на кожного"), at_home=("Твій тиждень", "на iPhone та в iCloud"),
+    people=dict(a="Макс", b="Оля"), phone_label="Список: {}",
+    items=[dict(k="potato", name="Картопля", amount="1 кг"), dict(k="onion", name="Цибуля", amount="500 г"),
+           dict(k="carrot", name="Морква", amount="500 г", ticked=True), dict(k="cucumber", name="Огірки", amount="1 шт.")],
+    item_cut=dict(name="Томати чері", amount="250 г"),
+    ch1_c1_h="Список під твої страви.",
+    from_items=[dict(k="onion", name="Цибуля", amount="500 г",
+                     steps=["Болоньєзе", "Болоньєзе, курка із сочевицею", "Болоньєзе, курка із сочевицею, сочевичний суп"]),
+                dict(k="chicken", name="Куряче філе", amount="1,1 кг", steps=["Курка із сочевицею", "Курка із сочевицею, курка в соєвому соусі"])],
+    ch1_c2_h="Лише для своїх.",
+    who=[("Макс", ["власник"], "av-a"), ("Оля", ["чекаємо", "у сім’ї"], "av-b")], invite="Запросити",
+    ch2_h="Витрати на їжу<br>за місяць.",
+    ch2_line="Weekpot читає чеки просто на&nbsp;iPhone.",
+    shoot="Прочитати чек", read_again="Прочитати ще раз", check_h="Перевір чек", total="Разом", said_read="Чек прочитано: 5 товарів, разом {}.",
+    receipt=[("Куряче філе", "2 × 650 г", "12,28 €", 12.28), ("Молоко", "2 × 1 л", "2,74 €", 2.74), ("Філе хека", "1 кг", "6,13 €", 6.13),
+             ("Банани", "1 кг", "1,45 €", 1.45), ("Фарш з індички", "400 г", "2,89 €", 2.89)],
+    total_fmt="{} €", decimal=",",
+    ch2_c1_h="Бюджет задаєш ти.",
+    budget_v="95 € на тиждень", budget_mark="421 € на місяць", money_fmt="{} €",
+    budget_months=[("вер", 354), ("жов", 475), ("лис", 376), ("гру", 287)],
+    ch2_c2_h="Куди пішли гроші.",
+    cats=[("meat", "М’ясо та риба", "96,40 €", 100), ("sweets", "Солодке та снеки", "58,10 €", 60), ("produce", "Овочі та фрукти", "54,30 €", 56),
+          ("dairy", "Молочне та яйця", "49,80 €", 52), ("ready", "Готове та заморожене", "28,20 €", 29)],
+    private="Без акаунта й реклами,<br>без стеження та ШІ-сервісів.",
+    close_h="Готуй удома.", close_p="Купуй за одним списком і знай, куди йдуть гроші на їжу.",
+    chips=[(n,) + c[1:] for n, c in zip(["Картопля", "Фарш", "Рис", "Часник", "Сочевиця", "Огірки", "Цибуля", "Яйця", "Морква", "Сир"], CHIPS_EN)],
+    faq_h="Корисно знати.", faq_more="Інше запитання? Напиши мені.",
+    faq=[("Хто обирає страви?", "Weekpot збирає сім страв на тиждень. Якоїсь не хочеться? Заміни її або прибери, і список зміниться сам."),
+         ("Сніданок, обід чи вечеря?", "Будь-яку страву можна їсти коли завгодно, а основне для сніданку теж є у списку."),
+         ("Чи потрібен акаунт?", "Ні. Тиждень зберігається на твоєму iPhone і в iCloud. Щоб ділитися ним, вам обом треба ввійти в iCloud."),
+         ("Чи є підписка?", "Ні. Ти купуєш Weekpot один раз, для iPhone. Усередині застосунку покупок немає."),
+         ("Навіщо застосунку камера?", "Лише для того, щоб фотографувати чеки. Текст читає сам iPhone за допомогою вбудованого розпізнавання тексту Apple; Weekpot зберігає прочитане: магазин, дату, товари та їхні ціни, а не фото.")],
+    privacy_h="Конфіденційність.", support_h="Підтримка.",
+)
+
+UK["privacy_body"] = f'''<p class="when">Діє з 22 грудня 2026 року</p>
+<div class="short">Weekpot не збирає даних. Немає акаунта, реклами, аналітики та стеження. Тиждень твоєї сім’ї лишається на iPhone і в iCloud, доступний лише тобі й тим, кого ти запросиш.</div>
+<h2>Хто робить Weekpot</h2>
+<p>Weekpot робить Nikita Storchai, індивідуальний розробник. Запитання щодо цієї політики: <a href="mailto:{MAIL}">{MAIL}</a>.</p>
+<h2>Що отримує розробник</h2>
+<p>Із застосунку він не отримує нічого: ні страв, ні списку, ні чеків, ні бюджету, ні будь-чого іншого, що ти вводиш. Побачити це він теж не може. Якщо напишеш листа, розробник побачить твою адресу й текст листа.</p>
+<h2>Де зберігаються дані</h2>
+<p>Усе, що ти вводиш, зберігається на твоєму iPhone. Якщо виконано вхід в iCloud, дані зберігаються й там, через Apple CloudKit, щоб бути на іншому твоєму iPhone і в тих, з ким ти ними ділишся:</p>
+<ul><li>дані сім’ї зберігаються у твоїй приватній базі даних iCloud;</li>
+<li>коли ти когось запрошуєш, дані сім’ї лишаються у твоєму iCloud, а запрошені бачать і змінюють їх через спільний доступ iCloud;</li>
+<li>коли ти приєднуєшся до чужої сім’ї, її дані зберігаються в iCloud того, хто запросив, з копією на твоєму iPhone.</li></ul>
+<p>На це сховище поширюються умови та політика конфіденційності iCloud від Apple. Якщо видалити застосунок, його дані зникнуть із цього iPhone; те, що лежить у твоєму iCloud, можна видалити в застосунку «Параметри», у розділі з твоїм іменем, iCloud.</p>
+<h2>Камера та фото</h2>
+<p>Weekpot використовує камеру лише для того, щоб фотографувати чеки; готове фото чека можна вибрати й самостійно. Текст читає сам iPhone за допомогою вбудованого розпізнавання тексту Apple. Weekpot зберігає прочитане: магазин, дату, товари та їхні ціни. Фото застосунок не зберігає й нікуди не надсилає.</p>
+<h2>Без аналітики та сторонніх сервісів</h2>
+<p>У Weekpot немає аналітики, реклами, стеження та сторонніх SDK. Застосунок не використовує ШІ-сервіси.</p>
+<h2>Діти</h2>
+<p>Weekpot не орієнтований на дітей і ні в кого не збирає даних.</p>
+<h2>Зміни</h2>
+<p>Якщо політика зміниться, нова версія з’явиться на цій сторінці з новою датою.</p>'''
+
+UK["support_body"] = f'''<div class="mailbox"><b>{MAIL}</b><a class="button" href="mailto:{MAIL}?subject=Weekpot">Написати листа</a></div>
+<p>Запитання, ідея або щось не працює: напиши, я відповім. Скриншот дуже допомагає.</p>
+<h2>Спільний тиждень</h2>
+<p>У налаштуваннях Weekpot відкрий {BUTTONS['uk'][0]} і запроси іншу людину. Обоє мають увійти в iCloud. Якщо запрошення не відкривається, перевір вхід в iCloud у застосунку «Параметри» й відкрий посилання ще раз.</p>
+<h2>Читання чека</h2>
+<p>На екрані {BUTTONS['uk'][1]} натисни {BUTTONS['uk'][2]} й сфотографуй чек. Перевір товари перед збереженням: довгий або зім’ятий чек інколи треба поправити.</p>
+<h2>Твої дані</h2>
+<p>У Weekpot немає акаунта, і він нічого не збирає: тиждень лишається на iPhone і в iCloud. Докладніше в <a href="privacy.html">політиці конфіденційності</a>.</p>'''
+
+DE = dict(
+    lang="de", locale="de_DE", dir="de/", root="../", home="",
+    title_index="Weekpot: Essensplan & Budget fürs iPhone", title_privacy="Datenschutz · Weekpot", title_support="Support · Weekpot",
+    desc_index="Sieben Gerichte zum Selberkochen, eine Einkaufsliste auf zwei iPhones und was du im Monat fürs Essen ausgibst, direkt von deinen Kassenbons.",
+    desc_privacy="Weekpot sammelt keine Daten. Eure Woche bleibt auf dem iPhone und in iCloud, sichtbar nur für dich und die Menschen, die du einlädst.",
+    desc_support="Hilfe zu Weekpot: Schreib dem Entwickler.",
+    og_alt="Weekpot: Dein Wochenmenü steht.", skip="Zum Inhalt", nav_label="Hauptmenü", pages_label="Seiten",
+    privacy="Datenschutz", support="Support",
+    badge_alt="Download on the App Store", out="Jetzt erhältlich", soon="Bald im App Store",
+    credit="Apple, das Apple-Logo, App Store, iPhone und iCloud sind Marken der Apple Inc., eingetragen in den USA und weiteren Ländern.",
+    h1="Dein Wochenmenü<br>steht.",
+    lead="Sieben Gerichte zum Selberkochen, eine Einkaufsliste auf zwei iPhones und was du fürs Essen ausgibst, direkt von deinen Kassenbons.",
+    all_cooked="Alles gekocht", all_bought="Alles gekauft.", food_until="Essen bis 30. Dezember", cooked_btn="Als gekocht markieren", recipe="Rezept", next="Weiter", close="Schließen",
+    again_label="Woche neu beginnen", week_label="Sieben Gerichte in Kochreihenfolge",
+    said_cooked="{}: gekocht. Als Nächstes: {}.", said_done="{}: gekocht. Alles gekocht.", said_step="Schritt {} von {}. {}",
+    lbl_fire="{}: aufs Feuer stellen", lbl_recipe="{}: Rezept", lbl_cooked="{}: gekocht, Rezept",
+    dishes=[
+        dict(id="bolognese", name="Bolognese", side="mit Spaghetti", min="40 Min.", meals=3,
+             steps=["Zwiebel, Karotte und Knoblauch fein hacken und 5 Minuten anbraten.",
+                    "Hackfleisch dazugeben und krümelig anbraten.",
+                    "Passata zugießen, salzen, 20 Minuten köcheln lassen.",
+                    "Spaghetti kochen und mit der Soße mischen."]),
+        dict(id="chicken_lentils", name="Hähnchen mit Linsen", side="und Karotten", min="30 Min.", meals=3,
+             steps=["Linsen abspülen.",
+                    "Filet würfeln, mit Zwiebel und Karotte 7 Minuten braten.",
+                    "Linsen und 800 ml Wasser dazugeben, salzen.",
+                    "Zugedeckt 15 Minuten köcheln lassen, am Ende den Knoblauch dazugeben."]),
+        dict(id="burgers", name="Burger", side="mit Pommes aus dem Airfryer", min="40 Min.", meals=3,
+             steps=["Kartoffeln in Stifte schneiden, mit Öl beträufeln, 20 Minuten bei 200 °C in den Airfryer.",
+                    "Aus dem Hackfleisch 4 Patties formen, salzen.",
+                    "Patties 10 Minuten bei 200 °C in den Airfryer, am Ende je eine Scheibe Emmentaler darauflegen.",
+                    "Burger mit Gurke, Gewürzgurken und Ketchup belegen."]),
+        dict(id="chicken_soy_rice", name="Hähnchen in Sojasoße", side="mit Reis und Erbsen", min="30 Min.", meals=3,
+             steps=["Reis 15 Minuten kochen.",
+                    "Filet in Streifen schneiden, 7 Minuten braten.",
+                    "Geraspelte Karotte und Erbsen dazugeben, 3 Minuten braten.",
+                    "Sojasoße mit Knoblauch zugießen, mit dem Reis mischen."]),
+        dict(id="pork_soy_rice", name="Schwein in Sojasoße", side="mit Reis und Mais", min="35 Min.", meals=3,
+             steps=["Reis 15 Minuten kochen.",
+                    "Schweinefleisch in Streifen schneiden, 8 Minuten braten.",
+                    "Geraspelte Karotte und Mais dazugeben, 3 Minuten braten.",
+                    "Sojasoße mit Knoblauch zugießen, 3 Minuten köcheln lassen, mit dem Reis servieren."]),
+        dict(id="lentil_soup", name="Linsensuppe", side="mit Tomaten", min="35 Min.", meals=3,
+             steps=["Zwiebel und Karotte 5 Minuten anbraten.",
+                    "Linsen, Kartoffeln und Tomaten dazugeben, 2 l Wasser zugießen.",
+                    "20 Minuten kochen, salzen."]),
+        dict(id="pasta_casserole", name="Nudelauflauf", side="mit Ei und Käse", min="40 Min.", meals=2,
+             steps=["Nudeln 8 Minuten kochen.",
+                    "Eier mit Milch und Salz verquirlen.",
+                    "Nudeln in eine Form geben, Eier darübergießen, Kirschtomaten und geriebenen Mozzarella darauf.",
+                    "25 Minuten bei 190 °C in den Ofen."]),
+    ],
+    left="Noch {} von {}", week_dates="21.–27. Dezember", in_shop="Im Laden", veg="Obst und Gemüse", sec_left="noch {}",
+    month=dict(name="Dezember", sum="287 €", left="Noch 134 €", when="reicht bis Monatsende"),
+    months=["Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov"], month_now_short="Dez", budget_line="Budget 421 €",
+    statement="Du musst nicht jede&nbsp;Mahlzeit planen.<br>Ein Topf reicht oft für&nbsp;zwei&nbsp;Tage.",
+    ch1_h="Eine Woche,<br>zwei Handys.",
+    ch1_line="Im Laden abgehakt, zu&nbsp;Hause gleich zu&nbsp;sehen.",
+    proof=dict(id="lentil_soup", name="Linsensuppe", meals="je 3 Portionen"), at_home=("Deine Woche", "auf iPhone und in iCloud"),
+    people=dict(a="Max", b="Anna"), phone_label="Liste: {}",
+    items=[dict(k="potato", name="Kartoffeln", amount="1 kg"), dict(k="onion", name="Zwiebeln", amount="500 g"),
+           dict(k="carrot", name="Karotten", amount="500 g", ticked=True), dict(k="cucumber", name="Gurken", amount="1 Stk.")],
+    item_cut=dict(name="Kirschtomaten", amount="250 g"),
+    ch1_c1_h="Die Liste zu deinen Gerichten.",
+    from_items=[dict(k="onion", name="Zwiebeln", amount="500 g",
+                     steps=["Bolognese", "Bolognese, Hähnchen mit Linsen", "Bolognese, Hähnchen mit Linsen, Linsensuppe"]),
+                dict(k="chicken", name="Hähnchen", amount="1,1 kg", steps=["Hähnchen mit Linsen", "Hähnchen mit Linsen, Hähnchen in Sojasoße"])],
+    ch1_c2_h="Nur wen du einlädst.",
+    who=[("Max", ["Eigentümer"], "av-a"), ("Anna", ["eingeladen", "in der Familie"], "av-b")], invite="Einladen",
+    ch2_h="Was das Essen<br>im Monat kostet.",
+    ch2_line="Weekpot liest Kassenbons direkt auf&nbsp;dem&nbsp;iPhone.",
+    shoot="Bon einlesen", read_again="Noch einmal einlesen", check_h="Bon prüfen", total="Summe", said_read="Bon eingelesen: 5 Artikel, Summe {}.",
+    receipt=[("Hähnchenbrust", "2 × 650 g", "12,28 €", 12.28), ("Milch", "2 × 1 l", "2,74 €", 2.74), ("Seehechtfilet", "1 kg", "6,13 €", 6.13),
+             ("Bananen", "1 kg", "1,45 €", 1.45), ("Putenhack", "400 g", "2,89 €", 2.89)],
+    total_fmt="{} €", decimal=",",
+    ch2_c1_h="Dein Budget bestimmst du.",
+    budget_v="95 € pro Woche", budget_mark="421 € im Monat", money_fmt="{} €",
+    budget_months=[("Sep", 354), ("Okt", 475), ("Nov", 376), ("Dez", 287)],
+    ch2_c2_h="Wohin das Geld ging.",
+    cats=[("meat", "Fleisch und Fisch", "96,40 €", 100), ("sweets", "Süßes und Snacks", "58,10 €", 60), ("produce", "Obst und Gemüse", "54,30 €", 56),
+          ("dairy", "Milchprodukte und&nbsp;Eier", "49,80 €", 52), ("ready", "Fertiges und&nbsp;Tiefkühlkost", "28,20 €", 29)],
+    private="Kein Konto, keine Werbung,<br>kein Tracking, kein&nbsp;KI-Dienst.",
+    close_h="Koch zu Hause.", close_p="Kauf mit einer Liste ein und sieh, wo das Geld fürs Essen bleibt.",
+    chips=[(n,) + c[1:] for n, c in zip(["Kartoffeln", "Hackfleisch", "Reis", "Knoblauch", "Linsen", "Gurken", "Zwiebeln", "Eier", "Karotten", "Käse"], CHIPS_EN)],
+    faq_h="Gut zu wissen.", faq_more="Noch eine Frage? Schreib mir.",
+    faq=[("Wer sucht die Gerichte aus?", "Weekpot stellt sieben für die Woche zusammen. Keine Lust auf eins davon? Tausch es aus oder nimm es raus, die Liste passt sich an."),
+         ("Frühstück, Mittag- oder Abendessen?", "Jedes Gericht passt zu jeder Mahlzeit, und das Nötigste fürs Frühstück steht auch auf der Liste."),
+         ("Brauche ich ein Konto?", "Nein. Deine Woche bleibt auf deinem iPhone und in iCloud. Zum Teilen müsst ihr beide bei iCloud angemeldet sein."),
+         ("Gibt es ein Abo?", "Nein. Du kaufst Weekpot einmal, fürs iPhone. In-App-Käufe gibt es nicht."),
+         ("Wofür braucht die App die Kamera?", "Nur für Fotos von Kassenbons. Sie werden auf deinem iPhone mit Apples geräteinterner Texterkennung gelesen; Weekpot speichert die ausgelesenen Angaben: Laden, Datum, Artikel und Preise, nicht das Foto.")],
+    privacy_h="Datenschutz.", support_h="Support.",
+)
+
+DE["privacy_body"] = f'''<p class="when">Gültig ab 22. Dezember 2026</p>
+<div class="short">Weekpot sammelt keine Daten. Es gibt kein Konto, keine Werbung, keine Analysedienste und kein Tracking. Eure Woche bleibt auf dem iPhone und in iCloud, sichtbar nur für dich und die Menschen, die du einlädst.</div>
+<h2>Wer Weekpot macht</h2>
+<p>Weekpot kommt von Nikita Storchai, einem Einzelentwickler. Fragen zu dieser Erklärung: <a href="mailto:{MAIL}">{MAIL}</a>.</p>
+<h2>Was der Entwickler erhält</h2>
+<p>Aus der App nichts. Deine Gerichte, deine Liste, deine Kassenbons, dein Budget und alles andere, was du eingibst, erreichen den Entwickler nicht, und er kann sie nicht sehen. Wenn du eine E-Mail schreibst, sieht der Entwickler deine Adresse und deine Nachricht.</p>
+<h2>Wo deine Daten liegen</h2>
+<p>Alles, was du eingibst, wird auf deinem iPhone gespeichert. Wenn du bei iCloud angemeldet bist, wird es über Apples CloudKit auch dort gespeichert, damit es auf deinem anderen iPhone und bei den Menschen ankommt, mit denen du es teilst:</p>
+<ul><li>die Daten eurer Familie liegen in deiner privaten iCloud-Datenbank;</li>
+<li>wenn du jemanden einlädst, bleiben die Daten in deiner iCloud, und die Eingeladenen sehen und ändern sie über die iCloud-Freigabe;</li>
+<li>wenn du einer anderen Familie beitrittst, liegen deren Daten in der iCloud der Person, die dich eingeladen hat, mit einer Kopie auf deinem iPhone.</li></ul>
+<p>Für diesen Speicher gelten Apples Nutzungsbedingungen und Datenschutzrichtlinie für iCloud. Wenn du die App löschst, verschwinden ihre Daten von diesem iPhone; was in deiner iCloud liegt, kannst du in der App „Einstellungen“ unter deinem Namen, iCloud, löschen.</p>
+<h2>Kamera und Fotos</h2>
+<p>Weekpot nutzt die Kamera nur, um Kassenbons zu fotografieren; du kannst auch selbst ein vorhandenes Foto eines Bons auswählen. Der Text wird auf deinem iPhone mit Apples geräteinterner Texterkennung gelesen. Weekpot speichert die ausgelesenen Angaben: Laden, Datum, Artikel und Preise. Das Foto wird weder gespeichert noch gesendet.</p>
+<h2>Keine Analysedienste, keine Dritten</h2>
+<p>Weekpot enthält keine Analysedienste, keine Werbung, kein Tracking und keine SDKs von Dritten. Es nutzt keinen KI-Dienst.</p>
+<h2>Kinder</h2>
+<p>Weekpot richtet sich nicht an Kinder und sammelt von niemandem Daten.</p>
+<h2>Änderungen</h2>
+<p>Wenn sich diese Erklärung ändert, erscheint die neue Fassung auf dieser Seite mit neuem Datum.</p>'''
+
+DE["support_body"] = f'''<div class="mailbox"><b>{MAIL}</b><a class="button" href="mailto:{MAIL}?subject=Weekpot">E-Mail schreiben</a></div>
+<p>Eine Frage, eine Idee oder etwas geht nicht: Schreib mir, ich antworte. Ein Screenshot hilft sehr.</p>
+<h2>Die Woche teilen</h2>
+<p>Öffne in den Einstellungen von Weekpot {BUTTONS['de'][0]} und lade die andere Person ein. Ihr müsst beide bei iCloud angemeldet sein. Wenn sich eine Einladung nicht öffnet, prüfe die iCloud-Anmeldung in der App „Einstellungen“ und öffne den Link noch einmal.</p>
+<h2>Einen Bon einlesen</h2>
+<p>Tippe unter {BUTTONS['de'][1]} auf {BUTTONS['de'][2]} und fotografiere den Bon. Prüfe die Artikel vor dem Sichern: Bei langen oder zerknitterten Bons musst du manchmal etwas korrigieren.</p>
+<h2>Deine Daten</h2>
+<p>Weekpot hat kein Konto und sammelt nichts: Deine Woche bleibt auf dem iPhone und in iCloud. Mehr dazu in der <a href="privacy.html">Datenschutzerklärung</a>.</p>'''
 
 
-def glue(v):
+RAW = {"total_fmt", "decimal", "lang", "locale", "dir", "root", "home", "id", "k"}
+
+
+# one-letter words and short prepositions stay with the next word
+SHORT = dict(ru=r"[АВИКСУОЯавиксуоя]|[Ии]з|[Нн]а|[Нн]е|[Дд]о|[Зз]а|[Оо]т|[Пп]о|[Вв]о|[Сс]о|[Нн]и|[Оо]б",
+             uk=r"[АВЗІЙОУЯЄавзійоуяє]|[Іі]з|[Зз]і|[Нн]а|[Нн]е|[Дд]о|[Зз]а|[Пп]о|[Нн]і|[Оо]б|[Тт]а|[Чч]и")
+
+
+def glue(v, lang):
     if isinstance(v, str):
-        return re.sub(r'(?<![^\s>«(])([АВИКСУОЯавиксуоя]|[Ии]з|[Нн]а|[Нн]е|[Дд]о|[Зз]а|[Оо]т|[Пп]о|[Вв]о|[Сс]о|[Нн]и|[Оо]б) ', r'\1&nbsp;', v)
+        return re.sub(rf'(?<![^\s>«(])({SHORT[lang]}) ', r'\1&nbsp;', v)
     if isinstance(v, list):
-        return [glue(x) for x in v]
+        return [glue(x, lang) for x in v]
     if isinstance(v, tuple):
-        return tuple(glue(x) for x in v)
+        return tuple(glue(x, lang) for x in v)
     if isinstance(v, dict):
-        return {k: (x if k in RAW else glue(x)) for k, x in v.items()}
+        return {k: (x if k in RAW else glue(x, lang)) for k, x in v.items()}
     return v
 
 
-RU = glue(RU)
+RU, UK = glue(RU, "ru"), glue(UK, "uk")
 
 
 def curl(v):
@@ -708,6 +969,7 @@ def curl(v):
 
 
 EN = curl(EN)
+LANGS = (EN, RU, UK, DE)
 
 
 def data_script(L):
@@ -715,7 +977,7 @@ def data_script(L):
     with its unit in a cooking step stands out, as in the app."""
     def plain(v):
         return html.unescape(v) if isinstance(v, str) else [plain(x) for x in v]
-    strong = lambda t: re.sub(r"(\d+(?:[–.,]\d+)?) (минут[аыу]?|minutes?|°C|л|L|ml)(?![а-яёa-z])", "<b>\\1\u00a0\\2</b>", plain(t))
+    strong = lambda t: re.sub(r"(\d+(?:[–.,]\d+)?) (минут[аыу]?|хвилин[аиу]?|minutes?|Minuten?|°C|л|L|l|ml)(?![а-яёіїєґa-z])", "<b>\\1\u00a0\\2</b>", plain(t))
     d = {k: plain(L[k]) for k in ("said_cooked", "said_done", "said_step", "all_cooked", "food_until", "cooked_btn", "next", "close", "lbl_fire", "lbl_recipe", "lbl_cooked", "left", "all_bought", "sec_left", "total_fmt", "decimal")}
     d["cooked"] = [COOKED]
     d["week"] = [dict(id=x["id"], name=plain(x["name"]), sub=plain(f'{x["side"]}, {x["min"]}'), meals=x["meals"], bowl=ART["dishes"][x["id"]]["bowl"],
@@ -724,7 +986,7 @@ def data_script(L):
 
 
 def main():
-    for L in (EN, RU):
+    for L in LANGS:
         out = ROOT / L["dir"]
         out.mkdir(exist_ok=True)
         page = index(L).replace("</main>\n", "</main>\n" + data_script(L), 1)

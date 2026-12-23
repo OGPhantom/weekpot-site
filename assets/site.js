@@ -11,11 +11,6 @@
   function $$(s, el) { return [].slice.call((el || document).querySelectorAll(s)); }
   function later(ms, fn) { return setTimeout(fn, ms); }
 
-  // ---- the language link remembers a choice, so the first-visit guess never overrides it
-  $$('a[hreflang]').forEach(function (a) {
-    a.addEventListener('click', function () { try { localStorage.setItem('weekpot-lang', a.getAttribute('hreflang')); } catch (e) {} });
-  });
-
   // ---- the drawn scenes (land.js); a tap anywhere on the hills sends a ring of light over them
   var lands = {};
   $$('canvas[data-land]').forEach(function (c, i) {
