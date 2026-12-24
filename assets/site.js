@@ -263,7 +263,7 @@
   //      after another, swapping on the app's text curves
   $$('.from').forEach(function (cardEl) {
     var metas = $$('[data-steps]', cardEl);
-    if (!metas.length) return;
+    if (!metas.length) { onView(cardEl, .6, function () { later(900, function () { cardEl.classList.add('done'); }); }); return; }
     var plans = metas.map(function (m) { return JSON.parse(m.getAttribute('data-steps')); });
     metas.forEach(function (m, i) { m.textContent = plans[i][0]; });
     onView(cardEl, .6, function () {

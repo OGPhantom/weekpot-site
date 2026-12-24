@@ -291,11 +291,9 @@ HOUSE = ('<svg class="home" viewBox="16 50 298 172" aria-hidden="true"><g fill="
          '<path d="M224 220V174A12.5 12.5 0 0 1 249 174V220Z" fill="#5B2A7A"/><path d="M217 166V218M256 166V218" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M209 166L236.5 146L264 166Q265 170 261 170H212Q208 170 209 166Z" fill="#E2694F"/></svg>')
 
 
-def who(name, states, av):
-    """A person in the shared week; the invited one is waited for, then joins (the app's Settings, Sharing)."""
-    steps = f' data-steps="{html.escape(json.dumps([html.unescape(t) for t in states], ensure_ascii=False))}"' if len(states) > 1 else ""
-    return (f'<div class="who-row{" joins" if steps else ""}"><i class="{av}">{name[0]}</i><b>{name}</b>'
-            f'<span class="meta"{steps}>{states[-1]}</span></div>')
+def who(name, state, av):
+    """A person in the shared week; the second one joins with the link (the app's Settings, Sharing)."""
+    return f'<div class="who-row{" joins" if av == "av-b" else ""}"><i class="{av}">{name[0]}</i><b>{name}</b><span class="meta">{state}</span></div>'
 
 
 def index(L):
@@ -435,7 +433,7 @@ EN = dict(
     lang="en", locale="en_US", dir="", root="", home="",
     title_index="Weekpot: Meal Plan & Budget for iPhone", title_privacy="Privacy policy · Weekpot", title_support="Support · Weekpot",
     desc_index="Seven home-cooked dishes for the week, one grocery list on two iPhones, and what you spend on food each month, read from your receipts on your iPhone.",
-    desc_privacy="Weekpot collects no data. Your household's week stays on your iPhone and in iCloud, open only to you and the people you invite.",
+    desc_privacy="Weekpot collects no data. Your household's week stays on your iPhone and in iCloud, open only to you and the people who open your invite link.",
     desc_support="Help with Weekpot: write to the developer.",
     og_alt="Weekpot: your food week, sorted.", skip="Skip to content", nav_label="Main", pages_label="Pages",
     privacy="Privacy", support="Support",
@@ -500,8 +498,8 @@ EN = dict(
     from_items=[dict(k="onion", name="Onions", amount="500 g",
                      steps=["Bolognese", "Bolognese, chicken with lentils", "Bolognese, chicken with lentils, lentil soup"]),
                 dict(k="chicken", name="Chicken breast", amount="1.1 kg", steps=["Chicken with lentils", "Chicken with lentils, chicken in soy sauce"])],
-    ch1_c2_h="Only people you invite.",
-    who=[("Anna", ["owner"], "av-a"), ("Max", ["waiting", "in the family"], "av-b")], invite="Invite",
+    ch1_c2_h="Join with one link.",
+    who=[("Anna", "owner", "av-a"), ("Max", "in the family", "av-b")], invite="Invite",
     ch2_h="The month's<br>food money.",
     ch2_line="Weekpot reads receipts on your iPhone.",
     shoot="Read the receipt", read_again="Read it again", check_h="Check the receipt", total="Total", said_read="Receipt read: 5 items, total {}.",
@@ -527,7 +525,7 @@ EN = dict(
 )
 
 EN["privacy_body"] = f'''<p class="when">Effective 22 December 2026</p>
-<div class="short">Weekpot collects no data. There is no account, no ads, no analytics and no tracking. Your household's week stays on your iPhone and in iCloud, open only to you and the people you invite.</div>
+<div class="short">Weekpot collects no data. There is no account, no ads, no analytics and no tracking. Your household's week stays on your iPhone and in iCloud, open only to you and the people who open your invite link.</div>
 <h2>Who makes Weekpot</h2>
 <p>Weekpot is made by Nikita Storchai, an individual developer. Questions about this policy: <a href="mailto:{MAIL}">{MAIL}</a>.</p>
 <h2>What the developer collects</h2>
@@ -535,7 +533,7 @@ EN["privacy_body"] = f'''<p class="when">Effective 22 December 2026</p>
 <h2>Where your data lives</h2>
 <p>Everything you enter is kept on your iPhone. When you are signed in to iCloud, it is kept there too, with Apple's CloudKit, so it reaches your other iPhone and the people you share it with:</p>
 <ul><li>your household is stored in your private iCloud database;</li>
-<li>when you invite someone, the household stays in your iCloud, and the people you invite see and change it through iCloud sharing;</li>
+<li>when you invite someone, the household stays in your iCloud, and everyone who opens your invite link sees and changes it through iCloud sharing, until you stop sharing in the app;</li>
 <li>when you join someone else's household, it is stored in their iCloud, with a copy on your iPhone.</li></ul>
 <p>That storage is covered by Apple's iCloud terms and privacy policy. Deleting the app removes its data from that iPhone; what is in your iCloud can be deleted in the Settings app, under your name, iCloud.</p>
 <h2>The camera and photos</h2>
@@ -560,7 +558,7 @@ RU = dict(
     lang="ru", locale="ru_RU", dir="ru/", root="../", home="",
     title_index="Weekpot: меню на неделю и бюджет для iPhone", title_privacy="Конфиденциальность · Weekpot", title_support="Поддержка · Weekpot",
     desc_index="Семь домашних блюд на неделю, один список покупок на двух iPhone и траты на еду за месяц по твоим чекам.",
-    desc_privacy="Weekpot не собирает данные. Неделя твоей семьи остаётся на iPhone и в iCloud, её видишь только ты и те, кого ты пригласишь.",
+    desc_privacy="Weekpot не собирает данные. Неделя твоей семьи остаётся на iPhone и в iCloud, её видишь только ты и те, кто откроет твою ссылку-приглашение.",
     desc_support="Помощь с Weekpot: напиши разработчику.",
     og_alt="Weekpot: меню на неделю готово.", skip="К содержимому", nav_label="Главное", pages_label="Страницы",
     privacy="Конфиденциальность", support="Поддержка",
@@ -624,8 +622,8 @@ RU = dict(
     from_items=[dict(k="onion", name="Лук", amount="500 г",
                      steps=["Болоньезе", "Болоньезе, курица с чечевицей", "Болоньезе, курица с чечевицей, чечевичный суп"]),
                 dict(k="chicken", name="Куриное филе", amount="1,1 кг", steps=["Курица с чечевицей", "Курица с чечевицей, курица в соевом соусе"])],
-    ch1_c2_h="Только для своих.",
-    who=[("Аня", ["владелец"], "av-a"), ("Макс", ["ждём ответа", "в семье"], "av-b")], invite="Пригласить",
+    ch1_c2_h="Вход по одной ссылке.",
+    who=[("Аня", "владелец", "av-a"), ("Макс", "в семье", "av-b")], invite="Пригласить",
     ch2_h="Траты на еду<br>за месяц.",
     ch2_line="Weekpot читает чеки прямо на&nbsp;iPhone.",
     shoot="Прочитать чек", read_again="Прочитать ещё раз", check_h="Проверь чек", total="Итого", said_read="Чек прочитан: 5 покупок, итого {}.",
@@ -651,7 +649,7 @@ RU = dict(
 )
 
 RU["privacy_body"] = f'''<p class="when">Действует с 22 декабря 2026 года</p>
-<div class="short">Weekpot не собирает данные. Нет аккаунта, рекламы, аналитики и слежки. Неделя твоей семьи остаётся на iPhone и в iCloud, её видишь только ты и те, кого ты пригласишь.</div>
+<div class="short">Weekpot не собирает данные. Нет аккаунта, рекламы, аналитики и слежки. Неделя твоей семьи остаётся на iPhone и в iCloud, её видишь только ты и те, кто откроет твою ссылку-приглашение.</div>
 <h2>Кто делает Weekpot</h2>
 <p>Weekpot делает Никита Сторчай, индивидуальный разработчик. Вопросы об этой политике: <a href="mailto:{MAIL}">{MAIL}</a>.</p>
 <h2>Что получает разработчик</h2>
@@ -659,7 +657,7 @@ RU["privacy_body"] = f'''<p class="when">Действует с 22 декабря
 <h2>Где хранятся данные</h2>
 <p>Всё, что ты вводишь, хранится на твоём iPhone. Если выполнен вход в iCloud, данные хранятся и там, через Apple CloudKit, чтобы быть на другом твоём iPhone и у тех, с кем ты ими делишься:</p>
 <ul><li>данные семьи хранятся в твоей частной базе данных iCloud;</li>
-<li>когда ты кого-то приглашаешь, данные семьи остаются в твоём iCloud, а приглашённые видят и меняют их через общий доступ iCloud;</li>
+<li>когда ты кого-то приглашаешь, данные семьи остаются в твоём iCloud, а все, кто откроет твою ссылку, видят и меняют их через общий доступ iCloud, пока ты не закроешь доступ в приложении;</li>
 <li>когда ты вступаешь в чужую семью, её данные хранятся в iCloud того, кто пригласил, с копией на твоём iPhone.</li></ul>
 <p>На это хранилище распространяются условия и политика конфиденциальности iCloud от Apple. Если удалить приложение, его данные исчезнут с этого iPhone; то, что лежит в твоём iCloud, можно удалить в приложении «Настройки», в разделе с твоим именем, iCloud.</p>
 <h2>Камера и фото</h2>
@@ -681,9 +679,8 @@ RU["support_body"] = f'''<div class="mailbox"><b>{MAIL}</b><a class="button" hre
 <p>В Weekpot нет аккаунта, и он ничего не собирает: неделя остаётся на iPhone и в iCloud. Подробнее в <a href="privacy.html">политике конфиденциальности</a>.</p>'''
 
 
-# The support pages quote the app's buttons. Version 1.0 has no Ukrainian or German and shows those phones English:
-# add the language here once the version that has it is on sale.
-APP_SPEAKS = ("en", "ru")
+# The support pages quote the app's buttons in the languages the version on sale has (the first 1.0, build 10, had only English and Russian).
+APP_SPEAKS = ("en", "ru", "uk", "de")
 BUTTONS = {l: (n if l in APP_SPEAKS else ("“Sharing”", "“Summary”", "“Add a purchase”")) for l, n in dict(
     uk=("«Спільний доступ»", "«Підсумки»", "«Додати покупку»"), de=("„Teilen“", "„Übersicht“", "„Einkauf hinzufügen“")).items()}
 
@@ -691,7 +688,7 @@ UK = dict(
     lang="uk", locale="uk_UA", dir="uk/", root="../", home="",
     title_index="Weekpot: меню на тиждень і бюджет для iPhone", title_privacy="Конфіденційність · Weekpot", title_support="Підтримка · Weekpot",
     desc_index="Сім домашніх страв на тиждень, один список покупок на двох iPhone і місячні витрати на їжу з твоїх чеків.",
-    desc_privacy="Weekpot не збирає даних. Тиждень твоєї сім’ї лишається на iPhone і в iCloud, доступний лише тобі й тим, кого ти запросиш.",
+    desc_privacy="Weekpot не збирає даних. Тиждень твоєї сім’ї лишається на iPhone і в iCloud, доступний лише тобі й тим, хто відкриє твоє посилання-запрошення.",
     desc_support="Допомога з Weekpot: напиши розробнику.",
     og_alt="Weekpot: меню на тиждень готове.", skip="До вмісту", nav_label="Головне меню", pages_label="Сторінки",
     privacy="Конфіденційність", support="Підтримка",
@@ -755,8 +752,8 @@ UK = dict(
     from_items=[dict(k="onion", name="Цибуля", amount="500 г",
                      steps=["Болоньєзе", "Болоньєзе, курка із сочевицею", "Болоньєзе, курка із сочевицею, суп із сочевиці"]),
                 dict(k="chicken", name="Куряче філе", amount="1,1 кг", steps=["Курка із сочевицею", "Курка із сочевицею, курка в соєвому соусі"])],
-    ch1_c2_h="Лише для своїх.",
-    who=[("Макс", ["власник"], "av-a"), ("Оля", ["чекаємо", "у сім’ї"], "av-b")], invite="Запросити",
+    ch1_c2_h="Вхід за одним посиланням.",
+    who=[("Макс", "власник", "av-a"), ("Оля", "у сім’ї", "av-b")], invite="Запросити",
     ch2_h="Витрати на їжу<br>за місяць.",
     ch2_line="Weekpot читає чеки просто на&nbsp;iPhone.",
     shoot="Прочитати чек", read_again="Прочитати ще раз", check_h="Перевір чек", total="Разом", said_read="Чек прочитано: 5 товарів, разом {}.",
@@ -782,7 +779,7 @@ UK = dict(
 )
 
 UK["privacy_body"] = f'''<p class="when">Діє з 22 грудня 2026 року</p>
-<div class="short">Weekpot не збирає даних. Немає акаунта, реклами, аналітики та стеження. Тиждень твоєї сім’ї лишається на iPhone і в iCloud, доступний лише тобі й тим, кого ти запросиш.</div>
+<div class="short">Weekpot не збирає даних. Немає акаунта, реклами, аналітики та стеження. Тиждень твоєї сім’ї лишається на iPhone і в iCloud, доступний лише тобі й тим, хто відкриє твоє посилання-запрошення.</div>
 <h2>Хто робить Weekpot</h2>
 <p>Weekpot робить Nikita Storchai, індивідуальний розробник. Запитання щодо цієї політики: <a href="mailto:{MAIL}">{MAIL}</a>.</p>
 <h2>Що отримує розробник</h2>
@@ -790,7 +787,7 @@ UK["privacy_body"] = f'''<p class="when">Діє з 22 грудня 2026 року
 <h2>Де зберігаються дані</h2>
 <p>Усе, що ти вводиш, зберігається на твоєму iPhone. Якщо виконано вхід в iCloud, дані зберігаються й там, через Apple CloudKit, щоб бути на іншому твоєму iPhone і в тих, з ким ти ними ділишся:</p>
 <ul><li>дані сім’ї зберігаються у твоїй приватній базі даних iCloud;</li>
-<li>коли ти когось запрошуєш, дані сім’ї лишаються у твоєму iCloud, а запрошені бачать і змінюють їх через спільний доступ iCloud;</li>
+<li>коли ти когось запрошуєш, дані сім’ї лишаються у твоєму iCloud, а всі, хто відкриє твоє посилання, бачать і змінюють їх через спільний доступ iCloud, доки ти не закриєш доступ у застосунку;</li>
 <li>коли ти приєднуєшся до чужої сім’ї, її дані зберігаються в iCloud того, хто запросив, з копією на твоєму iPhone.</li></ul>
 <p>На це сховище поширюються умови та політика конфіденційності iCloud від Apple. Якщо видалити застосунок, його дані зникнуть із цього iPhone; те, що лежить у твоєму iCloud, можна видалити в застосунку «Параметри», у розділі з твоїм іменем, iCloud.</p>
 <h2>Камера та фото</h2>
@@ -815,7 +812,7 @@ DE = dict(
     lang="de", locale="de_DE", dir="de/", root="../", home="",
     title_index="Weekpot: Essensplan & Budget fürs iPhone", title_privacy="Datenschutz · Weekpot", title_support="Support · Weekpot",
     desc_index="Sieben Gerichte zum Selberkochen, eine Einkaufsliste auf zwei iPhones und was du im Monat fürs Essen ausgibst, direkt von deinen Kassenbons.",
-    desc_privacy="Weekpot sammelt keine Daten. Eure Woche bleibt auf dem iPhone und in iCloud, sichtbar nur für dich und die Menschen, die du einlädst.",
+    desc_privacy="Weekpot sammelt keine Daten. Eure Woche bleibt auf dem iPhone und in iCloud, sichtbar nur für dich und die Menschen, die deinen Einladungslink öffnen.",
     desc_support="Hilfe zu Weekpot: Schreib dem Entwickler.",
     og_alt="Weekpot: Dein Wochenmenü steht.", skip="Zum Inhalt", nav_label="Hauptmenü", pages_label="Seiten",
     privacy="Datenschutz", support="Support",
@@ -879,8 +876,8 @@ DE = dict(
     from_items=[dict(k="onion", name="Zwiebeln", amount="500 g",
                      steps=["Bolognese", "Bolognese, Hähnchen mit Linsen", "Bolognese, Hähnchen mit Linsen, Linsensuppe"]),
                 dict(k="chicken", name="Hähnchen", amount="1,1 kg", steps=["Hähnchen mit Linsen", "Hähnchen mit Linsen, Hähnchen in Sojasoße"])],
-    ch1_c2_h="Nur wen du einlädst.",
-    who=[("Max", ["Eigentümer"], "av-a"), ("Anna", ["eingeladen", "in der Familie"], "av-b")], invite="Einladen",
+    ch1_c2_h="Mit einem Link dabei.",
+    who=[("Max", "Eigentümer", "av-a"), ("Anna", "in der Familie", "av-b")], invite="Einladen",
     ch2_h="Was das Essen<br>im Monat kostet.",
     ch2_line="Weekpot liest Kassenbons direkt auf&nbsp;dem&nbsp;iPhone.",
     shoot="Bon einlesen", read_again="Noch einmal einlesen", check_h="Bon prüfen", total="Summe", said_read="Bon eingelesen: 5 Artikel, Summe {}.",
@@ -906,7 +903,7 @@ DE = dict(
 )
 
 DE["privacy_body"] = f'''<p class="when">Gültig ab 22. Dezember 2026</p>
-<div class="short">Weekpot sammelt keine Daten. Es gibt kein Konto, keine Werbung, keine Analysedienste und kein Tracking. Eure Woche bleibt auf dem iPhone und in iCloud, sichtbar nur für dich und die Menschen, die du einlädst.</div>
+<div class="short">Weekpot sammelt keine Daten. Es gibt kein Konto, keine Werbung, keine Analysedienste und kein Tracking. Eure Woche bleibt auf dem iPhone und in iCloud, sichtbar nur für dich und die Menschen, die deinen Einladungslink öffnen.</div>
 <h2>Wer Weekpot macht</h2>
 <p>Weekpot kommt von Nikita Storchai, einem Einzelentwickler. Fragen zu dieser Erklärung: <a href="mailto:{MAIL}">{MAIL}</a>.</p>
 <h2>Was der Entwickler erhält</h2>
@@ -914,7 +911,7 @@ DE["privacy_body"] = f'''<p class="when">Gültig ab 22. Dezember 2026</p>
 <h2>Wo deine Daten liegen</h2>
 <p>Alles, was du eingibst, wird auf deinem iPhone gespeichert. Wenn du bei iCloud angemeldet bist, wird es über Apples CloudKit auch dort gespeichert, damit es auf deinem anderen iPhone und bei den Menschen ankommt, mit denen du es teilst:</p>
 <ul><li>die Daten eurer Familie liegen in deiner privaten iCloud-Datenbank;</li>
-<li>wenn du jemanden einlädst, bleiben die Daten in deiner iCloud, und die Eingeladenen sehen und ändern sie über die iCloud-Freigabe;</li>
+<li>wenn du jemanden einlädst, bleiben die Daten in deiner iCloud, und alle, die deinen Link öffnen, sehen und ändern sie über die iCloud-Freigabe, bis du das Teilen in der App beendest;</li>
 <li>wenn du einer anderen Familie beitrittst, liegen deren Daten in der iCloud der Person, die dich eingeladen hat, mit einer Kopie auf deinem iPhone.</li></ul>
 <p>Für diesen Speicher gelten Apples Nutzungsbedingungen und Datenschutzrichtlinie für iCloud. Wenn du die App löschst, verschwinden ihre Daten von diesem iPhone; was in deiner iCloud liegt, kannst du in der App „Einstellungen“ unter deinem Namen, iCloud, löschen.</p>
 <h2>Kamera und Fotos</h2>

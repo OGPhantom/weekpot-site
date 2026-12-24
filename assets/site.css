@@ -341,9 +341,9 @@ div.item { cursor: default; }
 .who-row .meta { margin-left: auto; }
 .who-row.invite b { color: var(--accent); }
 .who-row.invite i { background: none; border: 2px dashed #CFC6D8; color: var(--accent); font-size: 20px; }
-/* the invited person: a dashed place until they answer */
-.who-row.joins i { transition: background-color 300ms var(--text-in), color 300ms var(--text-in), box-shadow 300ms var(--text-in); box-shadow: inset 0 0 0 0 transparent; }
-.js .from:not(.done) .who-row.joins i { background: #F6EFF4; color: var(--ink-2); box-shadow: inset 0 0 0 2px #CFC6D8; }
+/* the second person comes in with the link: their place is kept, so nothing jumps */
+.who-row.joins > * { transition: opacity 300ms var(--text-in), transform 300ms var(--text-in); }
+.js .from:not(.done) .who-row.joins > * { opacity: 0; transform: translateY(8px); }
 .av-a { background: #A0669F; } .av-b { background: #E2694F; }
 
 /* the receipt read on the phone: the slip on a little dusk, as in the app's «Check the receipt» */
@@ -607,6 +607,7 @@ div.item { cursor: default; }
   .thing .re, .js .proof .full { transform: none; transition: opacity 300ms var(--fade); }
   .js [data-rise] .months .bar, .js [data-rise] .cats .track i { transform: none; clip-path: none; transition: none; }
   .cargo { display: none; }
+  .js .from .who-row.joins > * { transform: none; }
   .js .chip { transform: rotate(var(--r, 0deg)); transition: opacity 300ms var(--fade); }
   .js [data-rise] .months .line { transform: none; transition: opacity 300ms var(--fade); }
   .circle svg { transform: none; transition: opacity 300ms var(--fade); }
